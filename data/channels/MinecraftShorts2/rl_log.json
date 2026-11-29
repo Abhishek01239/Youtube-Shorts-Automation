@@ -700,10 +700,17 @@
       "clip_length": "long",
       "moment_style": "audio"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "OilySquareBorkRlyTho-5AG2-FBovhXiV5F4",
     "length_s": 22.7,
-    "layout": "blur"
+    "layout": "blur",
+    "reward": 0.4062,
+    "metrics": {
+      "views": 65,
+      "likes": 0,
+      "source": "public"
+    },
+    "scored_at": "2026-11-29T07:49:28.656128+00:00"
   },
   {
     "video_id": "1WaYY1MPQ40",
@@ -716,10 +723,17 @@
       "clip_length": "long",
       "moment_style": "balanced"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "TrappedFastSharkPupper-W8I2LA7zTupJ3OLW",
     "length_s": 20.0,
-    "layout": "blur"
+    "layout": "blur",
+    "reward": 0.6869,
+    "metrics": {
+      "views": 851,
+      "likes": 4,
+      "source": "public"
+    },
+    "scored_at": "2026-11-29T07:49:28.656128+00:00"
   },
   {
     "video_id": "FrAOSkN24RI",
@@ -732,10 +746,17 @@
       "clip_length": "short",
       "moment_style": "balanced"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "CrepuscularTenuousDolphinChefFrank-Brusk6JqvhxHvvfO",
     "length_s": 15.6,
-    "layout": "blur"
+    "layout": "blur",
+    "reward": 0.2613,
+    "metrics": {
+      "views": 28,
+      "likes": 0,
+      "source": "public"
+    },
+    "scored_at": "2026-11-29T07:49:28.656128+00:00"
   },
   {
     "video_id": "Iv2HJbdnMus",
@@ -748,10 +769,17 @@
       "clip_length": "long",
       "moment_style": "action"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "PeacefulEsteemedCobblerANELE-QienuBZlsx0r7wZD",
     "length_s": 20.9,
-    "layout": "blur"
+    "layout": "blur",
+    "reward": 0.4416,
+    "metrics": {
+      "views": 35,
+      "likes": 1,
+      "source": "public"
+    },
+    "scored_at": "2026-11-29T07:49:28.656128+00:00"
   },
   {
     "video_id": "dIeGSOTx93o",
@@ -764,10 +792,17 @@
       "clip_length": "medium",
       "moment_style": "action"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "BelovedLitigiousBaconWholeWheat-OtZiCtChzVvT-FxX",
     "length_s": 35.6,
-    "layout": "crop"
+    "layout": "crop",
+    "reward": 0.042,
+    "metrics": {
+      "views": 3,
+      "likes": 0,
+      "source": "public"
+    },
+    "scored_at": "2026-11-29T07:49:28.656128+00:00"
   },
   {
     "video_id": "yxZd9EuUCnM",
@@ -780,10 +815,17 @@
       "clip_length": "medium",
       "moment_style": "action"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "ElegantSmokyCarabeefDoggo-ATWQT0TMb3iAH186",
     "length_s": 25.5,
-    "layout": "blur"
+    "layout": "blur",
+    "reward": 0.1517,
+    "metrics": {
+      "views": 13,
+      "likes": 0,
+      "source": "public"
+    },
+    "scored_at": "2026-11-29T07:49:28.656128+00:00"
   },
   {
     "video_id": "VIzHtRdTX14",
@@ -796,10 +838,17 @@
       "clip_length": "long",
       "moment_style": "speech"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "SmellyVictoriousPotKeepo-SAttKU54V12rENiS",
     "length_s": 20.6,
-    "layout": "blur"
+    "layout": "blur",
+    "reward": 0.0146,
+    "metrics": {
+      "views": 1,
+      "likes": 0,
+      "source": "public"
+    },
+    "scored_at": "2026-11-29T07:49:28.656128+00:00"
   },
   {
     "video_id": "CX2vMk66cSo",
@@ -812,10 +861,17 @@
       "clip_length": "long",
       "moment_style": "speech"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "AltruisticObliviousChowderTebowing-mfr-EeYvgHTwf717",
     "length_s": 40.6,
-    "layout": "blur"
+    "layout": "blur",
+    "reward": 0.5231,
+    "metrics": {
+      "views": 139,
+      "likes": 0,
+      "source": "public"
+    },
+    "scored_at": "2026-11-29T07:49:28.656128+00:00"
   },
   {
     "video_id": "urAlRu6DjPg",
@@ -828,10 +884,17 @@
       "clip_length": "medium",
       "moment_style": "action"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "SarcasticFlaccidAppleSuperVinlin-3LJpkzUB_bPBEB97",
     "length_s": 22.9,
-    "layout": "blur"
+    "layout": "blur",
+    "reward": 0.5212,
+    "metrics": {
+      "views": 137,
+      "likes": 0,
+      "source": "public"
+    },
+    "scored_at": "2026-11-29T07:49:28.656128+00:00"
   },
   {
     "video_id": "Qy1vU1ip9cs",
@@ -844,10 +907,17 @@
       "clip_length": "long",
       "moment_style": "speech"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "ObedientFreezingTroutAMPTropPunch-Ww5IP7KMdgfgHDLz",
     "length_s": 21.8,
-    "layout": "blur"
+    "layout": "blur",
+    "reward": 0.1517,
+    "metrics": {
+      "views": 13,
+      "likes": 0,
+      "source": "public"
+    },
+    "scored_at": "2026-11-29T07:49:28.656128+00:00"
   },
   {
     "video_id": "3KOkOzijPs8",
@@ -1327,6 +1397,166 @@
     "rewarded": false,
     "source_clip": "GracefulRelievedKeyboardPlanking-5y4PS8B80Uph3CMp",
     "length_s": 20.0,
+    "layout": "blur"
+  },
+  {
+    "video_id": "vhGm1GJfIBU",
+    "publish_time": "2026-11-29T09:49:30.652963+00:00",
+    "choices": {
+      "framing": "crop",
+      "punch_ins": "on",
+      "headline_font": "bebas",
+      "caption_font": "anton",
+      "clip_length": "long",
+      "moment_style": "action"
+    },
+    "rewarded": false,
+    "source_clip": "BoxyRespectfulSproutDansGame-T8NUpwjD6MbP2Tes",
+    "length_s": 30.0,
+    "layout": "crop"
+  },
+  {
+    "video_id": "nK6Xmty6_AQ",
+    "publish_time": "2026-11-29T11:49:30.652963+00:00",
+    "choices": {
+      "framing": "crop",
+      "punch_ins": "off",
+      "headline_font": "anton",
+      "caption_font": "bangers",
+      "clip_length": "medium",
+      "moment_style": "action"
+    },
+    "rewarded": false,
+    "source_clip": "PuzzledHappySalamanderPoooound-A8Vj01TMW5hEeRI2",
+    "length_s": 26.4,
+    "layout": "crop"
+  },
+  {
+    "video_id": "_HKWCBEdrbY",
+    "publish_time": "2026-11-29T13:49:30.652963+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "off",
+      "headline_font": "bangers",
+      "caption_font": "bangers",
+      "clip_length": "short",
+      "moment_style": "audio"
+    },
+    "rewarded": false,
+    "source_clip": "SpotlessAltruisticKiwiTakeNRG-lolCYIB7LVL1ULMQ",
+    "length_s": 15.0,
+    "layout": "blur"
+  },
+  {
+    "video_id": "63IorRwb0Dw",
+    "publish_time": "2026-11-29T15:49:30.652963+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "on",
+      "headline_font": "bebas",
+      "caption_font": "bebas",
+      "clip_length": "medium",
+      "moment_style": "balanced"
+    },
+    "rewarded": false,
+    "source_clip": "FitAntediluvianLettuceResidentSleeper-g-5p318AVmIv61k-",
+    "length_s": 15.2,
+    "layout": "blur"
+  },
+  {
+    "video_id": "_bg2zoViidI",
+    "publish_time": "2026-11-29T17:49:30.652963+00:00",
+    "choices": {
+      "framing": "blur",
+      "punch_ins": "off",
+      "headline_font": "luckiest",
+      "caption_font": "bangers",
+      "clip_length": "short",
+      "moment_style": "balanced"
+    },
+    "rewarded": false,
+    "source_clip": "VastAnnoyingCrabPJSalt-h6cTc1oEtsf5sNzQ",
+    "length_s": 15.3,
+    "layout": "blur"
+  },
+  {
+    "video_id": "_KYjMUMnhQk",
+    "publish_time": "2026-11-29T19:49:30.652963+00:00",
+    "choices": {
+      "framing": "blur",
+      "punch_ins": "off",
+      "headline_font": "luckiest",
+      "caption_font": "luckiest",
+      "clip_length": "medium",
+      "moment_style": "balanced"
+    },
+    "rewarded": false,
+    "source_clip": "DifferentSilkyArmadilloSeemsGood-elFyd71J3TjV5q2h",
+    "length_s": 25.0,
+    "layout": "blur"
+  },
+  {
+    "video_id": "xHrBOIQIDlg",
+    "publish_time": "2026-11-29T21:49:30.652963+00:00",
+    "choices": {
+      "framing": "crop",
+      "punch_ins": "on",
+      "headline_font": "luckiest",
+      "caption_font": "bebas",
+      "clip_length": "short",
+      "moment_style": "audio"
+    },
+    "rewarded": false,
+    "source_clip": "WimpyTransparentIcecreamTriHard-CqZ1JjlB_tTmRc99",
+    "length_s": 21.1,
+    "layout": "crop"
+  },
+  {
+    "video_id": "QE2nIEK0p08",
+    "publish_time": "2026-11-29T23:49:30.652963+00:00",
+    "choices": {
+      "framing": "crop",
+      "punch_ins": "off",
+      "headline_font": "bebas",
+      "caption_font": "bangers",
+      "clip_length": "medium",
+      "moment_style": "audio"
+    },
+    "rewarded": false,
+    "source_clip": "ResoluteSteamyCakePrimeMe-q-qaj18kA7ugH7c1",
+    "length_s": 16.0,
+    "layout": "crop"
+  },
+  {
+    "video_id": "dP_jz-KD9yE",
+    "publish_time": "2026-11-30T01:49:30.652963+00:00",
+    "choices": {
+      "framing": "crop",
+      "punch_ins": "off",
+      "headline_font": "bangers",
+      "caption_font": "bebas",
+      "clip_length": "long",
+      "moment_style": "action"
+    },
+    "rewarded": false,
+    "source_clip": "KitschyWittyBottleUncleNox-upl9eAAcXp1SxRF6",
+    "length_s": 20.6,
+    "layout": "crop"
+  },
+  {
+    "video_id": "Np-eEKeMe2U",
+    "publish_time": "2026-11-30T03:49:30.652963+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "on",
+      "headline_font": "bebas",
+      "caption_font": "bangers",
+      "clip_length": "short",
+      "moment_style": "balanced"
+    },
+    "rewarded": false,
+    "source_clip": "EvilNeighborlyOysterLeeroyJenkins-m7y9dvpnU4J9jj9c",
+    "length_s": 15.5,
     "layout": "blur"
   }
 ]
