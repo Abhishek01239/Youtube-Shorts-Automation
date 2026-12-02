@@ -62,12 +62,15 @@ def transcribe_for_short(video_path, start, raw_dur, language=None):
 # ----------------------------------------------------------------------------
 def analyze_clip(title, words=None, duration=None, game="", views=None, niche="gaming"):
     """
-    One Groq call that (a) rates the clip 1-10 for the AI clip picker and
+    One Groq call that (a) rates the clip 1-10 for the AI clip picker,
     (b) names the best self-contained 15-45 s segment from the timestamped
-    transcript, for the moment finder.
-    Returns {"score", "reason", "window"}; score/window are None if unavailable.
+    transcript, and (c) classifies the moment (funny/clutch/rage/fail/insane)
+    with its payoff timestamp and a hook line, for the moment finder/editor.
+    Returns {"score", "reason", "window", "moment_type", "peak", "hook"};
+    missing fields are None if unavailable.
     """
-    result = {"score": None, "reason": "scoring failed", "window": None}
+    result = {"score": None, "reason": "scoring failed", "window": None,
+              "moment_type": None, "peak": None, "hook": None}
     if not config.GROQ_API_KEY:
         result["reason"] = "GROQ_API_KEY missing"
         return result
@@ -111,8 +114,14 @@ the payoff (the reaction, punchline, play), and end 1-3 s after the payoff. The 
 people clipped is often near the END of a Twitch clip. Use null if you can't tell
 (e.g. no speech).
 
+TASK 3 - moment type: classify the payoff as exactly one of:
+"funny" (joke, laugh, absurd), "clutch" (skilled play, comeback, win), "rage"
+(anger, tilt, rant), "fail" (death, mistake, embarrassment), "insane"
+(shocking/spectacular, fits none above). Give the payoff timestamp (peak) and
+a hook of at most 5 words a viewer would see first (e.g. "WAIT FOR IT").
+
 Reply with JSON only:
-{{"score": <1-10>, "reason": "<one short sentence>", "start": <seconds or null>, "end": <seconds or null>}}"""
+{{"score": <1-10>, "reason": "<one short sentence>", "start": <seconds or null>, "end": <seconds or null>, "moment_type": "<funny|clutch|rage|fail|insane or null>", "peak": <seconds or null>, "hook": "<max 5 words or null>"}}"""
 
         client = Groq(api_key=config.GROQ_API_KEY)
         for model in _available_chat_models(client)[:3]:
@@ -132,6 +141,17 @@ Reply with JSON only:
                         result["window"] = (float(st), float(en))
                 except (TypeError, ValueError):
                     pass
+                mtype = str(obj.get("moment_type") or "").strip().lower()
+                if mtype in ("funny", "clutch", "rage", "fail", "insane"):
+                    result["moment_type"] = mtype
+                try:
+                    if obj.get("peak") is not None:
+                        result["peak"] = float(obj["peak"])
+                except (TypeError, ValueError):
+                    pass
+                hook = str(obj.get("hook") or "").strip()
+                if hook and hook.lower() != "null":
+                    result["hook"] = " ".join(hook.split()[:5]).upper()
                 return result
             except Exception as e:
                 logging.info(f"[smart] Groq model {model} failed for clip analysis: {e}")
@@ -246,11 +266,53 @@ def zoom_expressions(peaks, strength=0.14, shake_px=12):
 # ----------------------------------------------------------------------------
 # Facecam detection
 # ----------------------------------------------------------------------------
-def detect_facecam(video_path, start, raw_dur, samples=10):
+def _facecam_box(found, W, H, samples):
+    """
+    Pure grouping/box logic for detect_facecam: given face detections
+    (cx, cy, w) across sampled frames, return the facecam crop box or None.
+    A facecam is a small face that keeps turning up in roughly the same
+    place; streamers lean and move, so the grouping tolerance is generous
+    and 30% of samples is enough (the old 50% + tight tolerance missed
+    real facecams entirely).
+    """
+    if not found:
+        return None
+    best = []
+    for cx, cy, w in found:
+        tol = max(w * 1.0, W * 0.04)
+        group = [f for f in found if abs(f[0] - cx) < tol and abs(f[1] - cy) < tol]
+        if len(group) > len(best):
+            best = group
+    if len(best) < max(3, samples * 0.3):
+        return None
+    cx = float(np.median([f[0] for f in best]))
+    cy = float(np.median([f[1] for f in best]))
+    fw = float(np.median([f[2] for f in best]))
+    # A LARGE face in the middle is probably a gameplay character; a small
+    # consistent face anywhere is a facecam (some sit bottom-centre).
+    if fw > W * 0.18 and W * 0.3 < cx < W * 0.7 and H * 0.3 < cy < H * 0.7:
+        return None
+
+    aspect = 1080 / 640
+    bw = min(fw * 4.2, W)
+    bh = bw / aspect
+    if bh > H:
+        bh, bw = H, H * aspect
+    x = int(min(max(cx - bw / 2, 0), W - bw))
+    y = int(min(max(cy - bh * 0.45, 0), H - bh))
+    return (x, y, int(bw) // 2 * 2, int(bh) // 2 * 2)
+
+
+def detect_facecam(video_path, start, raw_dur, samples=16):
     """
     Looks for a streamer facecam: a small face that stays in the same spot across
     the clip. Returns a crop box (x, y, w, h) in source pixels sized for the
     1080x640 top panel of the split layout, or None.
+
+    Detection runs on the full frame AND on each corner quadrant upscaled
+    2x (facecam faces are often too small for the cascade at full-frame
+    scale), with looser Haar settings; cross-sample consistency in
+    _facecam_box rejects the false positives that looser settings allow.
     """
     try:
         import cv2
@@ -270,7 +332,18 @@ def detect_facecam(video_path, start, raw_dur, samples=10):
             cap.release()
             return None
 
+        def detect(gray, ox, oy, scale):
+            faces = cascade.detectMultiScale(
+                gray, scaleFactor=1.05, minNeighbors=4,
+                minSize=(max(20, int(gray.shape[1] * 0.04)),) * 2,
+                maxSize=(int(gray.shape[1] * 0.6),) * 2,
+            )
+            return [(ox + (x + w / 2) / scale, oy + (y + h / 2) / scale, w / scale)
+                    for (x, y, w, h) in faces]
+
         found = []
+        qw, qh = W // 2, H // 2
+        quadrants = [(0, 0), (qw, 0), (0, qh), (qw, qh)]
         for k in range(samples):
             t = start + raw_dur * (k + 0.5) / samples
             cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000)
@@ -278,40 +351,16 @@ def detect_facecam(video_path, start, raw_dur, samples=10):
             if not ok:
                 continue
             gray = cv2.equalizeHist(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY))
-            faces = cascade.detectMultiScale(
-                gray, scaleFactor=1.1, minNeighbors=6,
-                minSize=(int(W * 0.03), int(W * 0.03)), maxSize=(int(W * 0.25), int(W * 0.25)),
-            )
-            for (x, y, w, h) in faces:
-                found.append((x + w / 2, y + h / 2, w))
+            found += detect(gray, 0, 0, 1.0)
+            for ox, oy in quadrants:
+                quad = cv2.resize(gray[oy:oy + qh, ox:ox + qw], None, fx=2, fy=2,
+                                  interpolation=cv2.INTER_LINEAR)
+                found += detect(quad, ox, oy, 2.0)
         cap.release()
 
-        if len(found) < samples * 0.5:
-            return None
-        # The facecam is the face that keeps turning up in the same place.
-        best = []
-        for cx, cy, w in found:
-            group = [f for f in found if abs(f[0] - cx) < w * 0.6 and abs(f[1] - cy) < w * 0.6]
-            if len(group) > len(best):
-                best = group
-        if len(best) < samples * 0.5:
-            return None
-        cx = float(np.median([f[0] for f in best]))
-        cy = float(np.median([f[1] for f in best]))
-        fw = float(np.median([f[2] for f in best]))
-        # Facecams sit near an edge/corner; a face in the middle is probably gameplay.
-        if W * 0.3 < cx < W * 0.7 and H * 0.3 < cy < H * 0.7:
-            return None
-
-        aspect = 1080 / 640
-        bw = min(fw * 3.6, W)
-        bh = bw / aspect
-        if bh > H:
-            bh, bw = H, H * aspect
-        x = int(min(max(cx - bw / 2, 0), W - bw))
-        y = int(min(max(cy - bh * 0.45, 0), H - bh))
-        box = (x, y, int(bw) // 2 * 2, int(bh) // 2 * 2)
-        logging.info(f"[smart] Facecam found at {box} in {W}x{H} source")
+        box = _facecam_box(found, W, H, samples)
+        if box:
+            logging.info(f"[smart] Facecam found at {box} in {W}x{H} source")
         return box
     except Exception as e:
         logging.warning(f"[smart] Facecam detection skipped: {e}")
