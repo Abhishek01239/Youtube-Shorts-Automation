@@ -61,12 +61,12 @@
   },
   {
     "channel_name": "MinecraftShorts",
-    "niche": "GTA 6 gaming highlights and funny moments",
+    "niche": "Minecraft survival stories and funny moments",
     "upload_schedule": {
-      "interval_hours": 2
+      "interval_hours": 6
     },
-    "videos_per_run": 1,
-    "shorts_per_run": 10,
+    "videos_per_run": 0,
+    "shorts_per_run": 3,
     "min_video_seconds": 1200,
     "max_video_seconds": 2400,
     "use_bgm": false,
@@ -74,10 +74,15 @@
     "source_configuration": {
       "source_type": "twitch",
       "target_games": [
-        "Grand Theft Auto VI"
+        "Minecraft"
       ]
     },
-    "paused_until": "2026-09-14"
+    "paused_until": "2026-09-14",
+    "min_clip_score": 6,
+    "min_source_height": 720,
+    "smart_moments": true,
+    "commentary": true,
+    "commentary_language": "en"
   },
   {
     "channel_name": "FacebookGaming",
@@ -105,12 +110,12 @@
   },
   {
     "channel_name": "MinecraftShorts2",
-    "niche": "GTA 6 gaming highlights and funny moments",
+    "niche": "Minecraft survival stories and funny moments",
     "upload_schedule": {
-      "interval_hours": 2
+      "interval_hours": 6
     },
-    "videos_per_run": 1,
-    "shorts_per_run": 10,
+    "videos_per_run": 0,
+    "shorts_per_run": 3,
     "min_video_seconds": 1200,
     "max_video_seconds": 2400,
     "use_bgm": false,
@@ -118,10 +123,15 @@
     "source_configuration": {
       "source_type": "twitch",
       "target_games": [
-        "Grand Theft Auto VI"
+        "Minecraft"
       ]
     },
-    "paused_until": ""
+    "paused_until": "",
+    "min_clip_score": 6,
+    "min_source_height": 720,
+    "smart_moments": true,
+    "commentary": true,
+    "commentary_language": "en"
   },
   {
     "channel_name": "AINEWS",

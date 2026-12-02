@@ -10,7 +10,7 @@ For every Short in rl_log.json that has been public for at least
   * Fallback: YouTube Data API with YOUTUBE_API_KEY -> views, likes
 
 Reward (0..1):
-  with retention:  0.60 * retention (25% watched = 0, 100% = 1) + 0.25 * views vs channel median + 0.15 * subs per 1k views
+  with retention:  0.50 * retention (25% watched = 0, 100% = 1) + 0.15 * engaged-view rate + 0.15 * views vs channel median + 0.10 * subs per 1k views + 0.10 * shares per 1k views
   views only:      0.70 * views vs channel median + 0.30 * like rate
 
 Usage:
@@ -71,7 +71,7 @@ def fetch_analytics(channel, video_ids, start_date):
                 ids="channel==MINE",
                 startDate=start_date,
                 endDate=datetime.now(timezone.utc).date().isoformat(),
-                metrics="views,engagedViews,averageViewPercentage,averageViewDuration,subscribersGained,likes",
+                metrics="views,engagedViews,averageViewPercentage,averageViewDuration,subscribersGained,likes,shares",
                 dimensions="video",
                 filters="video==" + ",".join(batch),
                 maxResults=200,
@@ -86,6 +86,7 @@ def fetch_analytics(channel, video_ids, start_date):
                     "avg_view_sec": float(rec.get("averageViewDuration") or 0.0),
                     "subs": int(rec.get("subscribersGained") or 0),
                     "likes": int(rec.get("likes") or 0),
+                    "shares": int(rec.get("shares") or 0),
                     "source": "analytics",
                 }
         return rows
@@ -127,8 +128,12 @@ def compute_reward(m, median_views):
     if m.get("source") == "analytics" and views > 0:
         # 25% watched -> 0, 100% -> 1 (Shorts can loop past 100%; capped at 1)
         retention = min(1.0, max(0.0, (m.get("avg_view_pct", 0.0) - 25.0) / 75.0))
+        # Engaged-view rate ~ viewed-vs-swiped-away: 30% -> 0, 80% -> 1
+        engaged_rel = min(1.0, max(0.0, (m.get("engaged_views", 0) / views - 0.30) / 0.50))
         subs_rel = min(1.0, (m.get("subs", 0) / views * 1000) / 5.0)
-        return 0.60 * retention + 0.25 * views_rel + 0.15 * subs_rel
+        shares_rel = min(1.0, (m.get("shares", 0) / views * 1000) / 5.0)
+        return (0.50 * retention + 0.15 * engaged_rel + 0.15 * views_rel
+                + 0.10 * subs_rel + 0.10 * shares_rel)
     like_rel = min(1.0, (m.get("likes", 0) / views) / 0.06) if views else 0.0
     return 0.70 * views_rel + 0.30 * like_rel
 

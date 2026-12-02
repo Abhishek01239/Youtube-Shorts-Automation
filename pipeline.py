@@ -19,6 +19,12 @@ from smart_editing import (short_window, analyze_clip, transcribe_full, words_fo
                            find_hype_moments, zoom_expressions, detect_facecam)
 from moment_finder import find_best_moment
 from metadata_generator import generate_metadata, generate_video_metadata
+
+# Original English commentary voiceover (fails open: pipeline runs without it)
+try:
+    from commentary import add_commentary
+except Exception:
+    add_commentary = None
 from youtube_uploader import upload_short, upload_video, get_upload_count_today
 from facebook_uploader import upload_fb_video
 from notifier import notify_report
@@ -95,7 +101,7 @@ def run_channel_pipeline(channel, default_count=6, default_gap=2):
 
     # Config-driven: shorts count from channels.json (e.g. 3 for ExistingChannel)
     # Videos-only channels get videos_per_run > 0; shorts-only get shorts_per_run > 0
-    shorts_per_run = channel.get("shorts_per_run", 10)
+    shorts_per_run = channel.get("shorts_per_run", 3)
     # Long-form video length target (seconds). Every long-form video is edited
     # to land between min_video_seconds (20 min) and max_video_seconds (40 min).
     min_video_seconds = channel.get("min_video_seconds", 1200)   # 20 minutes
@@ -380,6 +386,27 @@ def run_channel_pipeline(channel, default_count=6, default_gap=2):
             cleanup_disk()
             continue
             
+
+        # 4b. Original English commentary: a short voiceover hook mixed over
+        # ducked clip audio makes the Short transformative and builds channel
+        # identity. Fails open — original audio/captions are kept on any error.
+        if channel.get("commentary") and add_commentary is not None:
+            try:
+                transcript_text = " ".join(w[2] for w in caption_words)
+                commented_path = os.path.join(config.get_processed_dir(), f"commented_{video['video_id']}.mp4")
+                new_path, vo_words = add_commentary(
+                    processed_path, commented_path,
+                    title=video['title'], transcript=transcript_text,
+                    niche=niche, duration=raw_dur,
+                )
+                if new_path and os.path.exists(new_path):
+                    processed_path = new_path
+                    if vo_words:
+                        caption_words = vo_words
+                    logging.info("[+] English commentary voiceover added.")
+            except Exception as e:
+                logging.warning(f"[!] Commentary step failed ({e}); keeping original audio.")
+
         # 5. Auto captions: burn speech-based Minecraft-style captions into the
         # already-processed 9:16 Short before it reaches the uploader.
         captioned_path = os.path.join(config.get_processed_dir(), f"captioned_{video['video_id']}.mp4")
