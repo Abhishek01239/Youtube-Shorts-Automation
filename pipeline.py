@@ -315,37 +315,58 @@ def run_channel_pipeline(channel, default_count=6, default_gap=2):
         eff = {**channel, **rl_bandit.to_channel_overrides(rl_choices)} if rl_choices else channel
 
         # 3d. Moment finder: best 15-45 s segment from loudness, motion and speech,
-        # cross-checked with Groq's pick, cut on sentence boundaries.
+        # cross-checked with Groq's pick, cut on sentence boundaries. It also
+        # classifies the moment (funny/clutch/rage/fail/insane) and returns
+        # edit hints so the payoff always gets its punch-in.
+        moment = None
         if channel.get("smart_moments", True) and clip_len > 0:
             moment = find_best_moment(
                 video_path, clip_len, raw_words, analysis.get("window"),
                 signal_weights=rl_bandit.moment_weights(rl_choices) if rl_choices else None,
                 lengths=rl_bandit.window_lengths(rl_choices) if rl_choices else None,
+                ai_type=analysis.get("moment_type"),
+                ai_peak=analysis.get("peak"),
             )
             scene = {"start": moment["start"], "end": moment["end"]}
             logging.info(
                 f"[moment] {moment['start']:.1f}-{moment['end']:.1f}s of {clip_len:.0f}s "
-                f"via {moment['method']}" + (f" (peak {moment['peak']}s)" if moment.get("peak") is not None else "")
+                f"via {moment['method']}, type={moment.get('moment_type')} "
+                f"confidence={moment.get('confidence')}"
+                + (f" (peak {moment['peak']}s)" if moment.get("peak") is not None else "")
             )
         clip_start, raw_dur = short_window(scene['start'], scene['end'])
         caption_words = words_for_short(raw_words, clip_start, raw_dur)
 
-        # 3d. Layout: "auto" uses the facecam split layout when a facecam is found,
-        # otherwise the blurred full-frame look.
+        # 3d. Layout: face-on-top split whenever a facecam is found (the
+        # channel's preferred Short layout), regardless of the bandit's
+        # framing pick; the bandit only decides blur-vs-crop for clips
+        # without a facecam. Previously the bandit often picked blur/crop
+        # and skipped detection entirely, so split never happened.
         framing = eff.get("framing", "auto")
-        facecam = None
-        if framing in ("auto", "split"):
-            facecam = detect_facecam(video_path, clip_start, raw_dur)
-            framing = "split" if facecam else "blur"
+        facecam = detect_facecam(video_path, clip_start, raw_dur)
+        if facecam:
+            framing = "split"
+            if rl_choices:
+                rl_choices = {**rl_choices, "framing": "auto"}  # reward the split arm
+        elif framing in ("auto", "split"):
+            framing = "blur"
         logging.info(f"[*] Layout: {framing}")
 
-        # 3e. Zoom punch-ins on the loudest hype moments.
+        # 3e. Zoom punch-ins on the loudest hype moments, plus the moment
+        # finder's payoff peak (so a quiet clutch still gets its punch-in),
+        # with strength matched to the moment type.
         zoom = None
         if eff.get("punch_ins", True):
             peaks = find_hype_moments(video_path, clip_start, raw_dur)
-            zoom = zoom_expressions(peaks)
+            strength = 0.14
+            if moment and moment.get("peak") is not None:
+                peak_t = round((moment["peak"] - clip_start) / 1.2, 2)  # Short timeline
+                if 0.4 <= peak_t <= raw_dur / 1.2 - 0.7 and all(abs(peak_t - p) >= 1.5 for p in peaks):
+                    peaks = sorted(peaks + [peak_t])
+                strength = (moment.get("edit_hints") or {}).get("punch_strength", strength)
+            zoom = zoom_expressions(peaks, strength=strength)
             if peaks:
-                logging.info(f"[*] Punch-ins at {peaks} s")
+                logging.info(f"[*] Punch-ins at {peaks} s (strength {strength})")
 
         # 4. Process into YouTube Short (9:16 vertical 1080p) — defensive fallback
         out_filename = f"short_{video['video_id']}.mp4"
@@ -460,7 +481,9 @@ def run_channel_pipeline(channel, default_count=6, default_gap=2):
                     rl_bandit.log_upload(
                         channel_name, uploaded_video_id, scheduled_time, rl_choices,
                         extra={"source_clip": video['video_id'],
-                               "length_s": round(raw_dur, 1), "layout": framing},
+                               "length_s": round(raw_dur, 1), "layout": framing,
+                               "moment_type": (moment or {}).get("moment_type"),
+                               "moment_confidence": (moment or {}).get("confidence")},
                     )
                 uploads_info.append({
                     "video_id": uploaded_video_id,

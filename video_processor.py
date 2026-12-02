@@ -60,7 +60,7 @@ def _frame_vertical(video, framing="blur", facecam=None):
         .filter("scale", 270, 480, force_original_aspect_ratio="increase")
         .filter("crop", 270, 480)
         .filter("boxblur", luma_radius=12, luma_power=2)
-        .filter("eq", brightness=-0.10, saturation=1.15)
+        .filter("eq", brightness=-0.10)  # dim only; never shift colours
         .filter("scale", 1080, 1920, flags="bicubic")
     )
     # Foreground: entire original frame, as large as fits.
@@ -107,25 +107,22 @@ def process_video(video_path, start, end, output_filename, mute_original=False, 
 
     # 3b. Zoom punch-ins on hype moments (timed on the sped-up timeline)
     v = _apply_punch_ins(v, zoom)
-    
-    # 4. Light denoise
-    v = v.filter("hqdn3d", 1.0, 1.0, 3.0, 3.0)
-    
-    # 5. Color balance
-    v = v.filter("colorbalance", rs=0.18, gs=0.18, bs=0.18)
-    
-    # 6. HDR-style curve
-    v = v.filter("curves", m="0/0 0.25/0.20 0.5/0.55 0.75/0.83 1/1")
-    
-    # 7. Sharpen
-    v = v.filter("unsharp", 5, 5, 1.2, 5, 5, 0.0)
-    
-    # ENCODER SETTINGS (Optimized for speed & multi-threading)
+
+    # No colour grade here on purpose: colorbalance/curves/denoise used to
+    # shift the source colours on every Short. The picture passes through
+    # untouched (quality_enhancer only debands/sharpens and tags BT.709).
+
+    # ENCODER SETTINGS: near-lossless intermediate, colours tagged BT.709
+    # so no later pass reinterprets them.
     kwargs = {
         "vcodec": "libx264",
         "acodec": "aac",
-        "preset": "fast",
-        "crf": 15,  # near-lossless intermediate; quality_enhancer does the final encode
+        "preset": "medium",
+        "crf": 14,  # near-lossless intermediate; quality_enhancer does the final encode
+        "colorspace": "bt709",
+        "color_primaries": "bt709",
+        "color_trc": "bt709",
+        "color_range": "tv",
         "pix_fmt": "yuv420p",
         "movflags": "+faststart",
         "strict": "experimental",
@@ -208,8 +205,8 @@ def get_video_duration(video_path):
 def process_compilation_video(clip_segments, output_filename, max_duration=2400, min_duration=1200, use_bgm=False):
     """
     Builds a long-form video (16:9 1080p) by stitching several clip segments
-    together into a single file. Each segment receives the same color / denoise /
-    sharpen grade as the Shorts processor, and the ORIGINAL clip audio is kept
+    together into a single file. Segment colours pass through untouched, and
+    the ORIGINAL clip audio is kept
     exactly as-is (no background music) unless use_bgm=True. Output is capped at
     max_duration seconds (default 40 min = 2400s) and the pipeline enforces a
     minimum length of min_duration seconds (default 20 min = 1200s).
@@ -228,7 +225,8 @@ def process_compilation_video(clip_segments, output_filename, max_duration=2400,
     out_path = os.path.join(processed_dir, output_filename)
 
     try:
-        # Step A: grade & normalize each segment into uniform 16:9 1080p parts
+        # Step A: normalize each segment into uniform 16:9 1080p parts
+        # (no colour grade: source colours pass through untouched)
         for i, (video_path, start, end) in enumerate(clip_segments):
             dur = min(max(end - start, 5.0), 90.0)
             part_path = os.path.join(processed_dir, f"{base}_part{i}.mp4")
@@ -238,10 +236,6 @@ def process_compilation_video(clip_segments, output_filename, max_duration=2400,
                 stream.video
                 .filter("scale", 1920, 1080, force_original_aspect_ratio="decrease")
                 .filter("pad", 1920, 1080, "(ow-iw)/2", "(oh-ih)/2")
-                .filter("hqdn3d", 1.0, 1.0, 3.0, 3.0)
-                .filter("colorbalance", rs=0.18, gs=0.18, bs=0.18)
-                .filter("curves", m="0/0 0.25/0.20 0.5/0.55 0.75/0.83 1/1")
-                .filter("unsharp", 5, 5, 1.2, 5, 5, 0.0)
             )
 
             # Try with original audio (normalized params so concat can stream-copy)

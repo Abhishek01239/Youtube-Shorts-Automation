@@ -151,7 +151,7 @@ def clean_credit(name):
     return f"twitch.tv/{name.lower()}"
 
 
-def _credit_filter(credit, y, tmpdir):
+def _credit_filter(credit, y, tmpdir, size=44):
     font_path = os.path.join(_FONT_DIR, HEADLINE_FONTS["anton"][0])
     if not credit or not os.path.exists(font_path):
         return []
@@ -159,10 +159,27 @@ def _credit_filter(credit, y, tmpdir):
     with open(tf, "w", encoding="utf-8") as fh:
         fh.write(credit)
     return [
-        f"drawtext=fontfile='{_esc(font_path)}':textfile='{_esc(tf)}':fontsize=44"
+        f"drawtext=fontfile='{_esc(font_path)}':textfile='{_esc(tf)}':fontsize={size}"
         f":fontcolor=white@0.92:borderw=3:bordercolor=black@0.85"
         f":shadowx=2:shadowy=2:shadowcolor=black@0.5:x=(w-text_w)/2:y={y}"
     ]
+
+
+SPLIT_SEAM_Y = 640        # facecam panel height in the split layout
+SPLIT_HEADLINE_MAX_SIZE = 66   # small enough to sit on the seam, still readable
+
+
+def _headline_top(framing, block_h, credit_h):
+    """Y of the headline block's first line for each framing."""
+    if framing == "blur":
+        # A 16:9 clip leaves an empty band above the gameplay (about 656px tall).
+        top = (656 - block_h - credit_h) // 2
+    elif framing == "split":
+        # Centred exactly on the seam between facecam (top) and gameplay.
+        top = SPLIT_SEAM_Y - block_h // 2
+    else:
+        top = 170
+    return max(top, 110)  # stay clear of YouTube's top-of-screen UI
 
 
 def _headline_filters(headline, framing, tmpdir, font_name=None, credit=""):
@@ -173,22 +190,21 @@ def _headline_filters(headline, framing, tmpdir, font_name=None, credit=""):
     font_path, size, gap = _font_spec(font_name)
     lines = []
     if headline and os.path.exists(font_path):
-        lines, size = _wrap(headline, font_path, size)
+        if framing == "split":
+            # Same font, but small: at most 2 short lines centred on the seam
+            # so the text never covers the streamer's face or the gameplay.
+            lines, size = _wrap(headline, font_path,
+                                min(size, SPLIT_HEADLINE_MAX_SIZE), max_lines=2)
+            gap = min(gap, 8)
+        else:
+            lines, size = _wrap(headline, font_path, size)
     if not lines:
         return _credit_filter(credit, 120, tmpdir)
     block_h = len(lines) * size + (len(lines) - 1) * gap
     credit_h = 60 if credit else 0
-    if framing == "blur":
-        # A 16:9 clip leaves an empty band above the gameplay (about 656px tall).
-        top = (656 - block_h - credit_h) // 2
-    elif framing == "split":
-        # Sit on the seam between the facecam panel and the gameplay.
-        top = 640 - block_h // 2
-    else:
-        top = 170
-    top = max(top, 110)  # stay clear of YouTube's top-of-screen UI
-    border = max(5, size // 14)
-    shadow = max(4, size // 16)
+    top = _headline_top(framing, block_h, credit_h)
+    border = max(4, size // 14)
+    shadow = max(3, size // 16)
     filters = []
     for i, line in enumerate(lines):
         tf = os.path.join(tmpdir, f"headline_{i}.txt")
@@ -201,7 +217,8 @@ def _headline_filters(headline, framing, tmpdir, font_name=None, credit=""):
             f":shadowx={shadow}:shadowy={shadow}:shadowcolor=black@0.6"
             f":x=(w-text_w)/2:y={top + i * (size + gap)}"
         )
-    return filters + _credit_filter(credit, top + block_h + 18, tmpdir)
+    credit_size = 36 if framing == "split" else 44
+    return filters + _credit_filter(credit, top + block_h + 12, tmpdir, credit_size)
 
 
 def _probe(path):
