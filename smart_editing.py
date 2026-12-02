@@ -11,9 +11,11 @@ Smart editing helpers for Shorts:
 Every helper fails open: on any error it returns a neutral value and the pipeline
 carries on exactly as before.
 """
+import base64
 import logging
 import os
 import subprocess
+import tempfile
 
 import numpy as np
 
@@ -21,8 +23,86 @@ import config
 
 # Bundled (OpenCV 5 no longer ships this file in cv2.data). MIT-style Intel licence
 # is in the file header.
-_FACE_MODEL = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                           "assets", "models", "haarcascade_frontalface_default.xml")
+_MODELS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "models")
+_FACE_MODEL = os.path.join(_MODELS, "haarcascade_frontalface_default.xml")
+# YuNet: works on OpenCV 4.5.4+ and 5.x (5.1 headless has no CascadeClassifier,
+# which is why facecam detection silently never ran in GitHub Actions).
+# Stored base64-encoded so the model can live in the repo as text.
+_YUNET_MODEL = os.path.join(_MODELS, "face_detection_yunet_2023mar.onnx")
+_YUNET_B64 = _YUNET_MODEL + ".b64"
+
+
+def _decode_b64_model(b64_path, dest):
+    """Decode a base64 model file to dest; returns dest or None."""
+    try:
+        with open(b64_path, "r", encoding="ascii") as fh:
+            data = base64.b64decode(fh.read(), validate=False)
+        with open(dest, "wb") as fh:
+            fh.write(data)
+        return dest
+    except Exception as e:
+        logging.info(f"[smart] Could not decode YuNet model: {e}")
+        return None
+
+
+def _yunet_path():
+    """Path to the YuNet ONNX model, decoding the bundled base64 copy if needed."""
+    if os.path.exists(_YUNET_MODEL):
+        return _YUNET_MODEL
+    if not os.path.exists(_YUNET_B64):
+        return None
+    dest = os.path.join(tempfile.gettempdir(), "face_detection_yunet_2023mar.onnx")
+    if os.path.exists(dest) and os.path.getsize(dest) > 0:
+        return dest
+    return _decode_b64_model(_YUNET_B64, dest)
+
+
+def _make_face_detector(cv2, W, H):
+    """
+    Returns detect(frame_bgr) -> [(cx, cy, w), ...], or None if no detector
+    works in this OpenCV build. YuNet first (works on 5.x), Haar fallback.
+    """
+    if hasattr(cv2, "FaceDetectorYN"):
+        model = _yunet_path()
+        if model:
+            try:
+                yn = cv2.FaceDetectorYN.create(model, "", (W, H), 0.75, 0.3, 50)
+                yn.setInputSize((W, H))
+
+                def detect_yn(frame):
+                    _, faces = yn.detect(frame)
+                    if faces is None:
+                        return []
+                    return [(float(f[0] + f[2] / 2), float(f[1] + f[3] / 2), float(f[2]))
+                            for f in faces if W * 0.02 <= f[2] <= W * 0.3]
+                return detect_yn
+            except Exception as e:
+                logging.info(f"[smart] YuNet unavailable ({e}); trying Haar cascade.")
+    if hasattr(cv2, "CascadeClassifier"):
+        cascade = cv2.CascadeClassifier(_FACE_MODEL)
+        if not cascade.empty():
+            def detect_haar(frame):
+                gray = cv2.equalizeHist(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY))
+                out = []
+
+                def scan(img, ox, oy, scale):
+                    faces = cascade.detectMultiScale(
+                        img, scaleFactor=1.05, minNeighbors=4,
+                        minSize=(max(20, int(img.shape[1] * 0.04)),) * 2,
+                        maxSize=(int(img.shape[1] * 0.6),) * 2,
+                    )
+                    out.extend((ox + (x + w / 2) / scale, oy + (y + h / 2) / scale, w / scale)
+                               for (x, y, w, h) in faces)
+
+                scan(gray, 0, 0, 1.0)
+                qw, qh = W // 2, H // 2
+                for ox, oy in ((0, 0), (qw, 0), (0, qh), (qw, qh)):
+                    quad = cv2.resize(gray[oy:oy + qh, ox:ox + qw], None, fx=2, fy=2,
+                                      interpolation=cv2.INTER_LINEAR)
+                    scan(quad, ox, oy, 2.0)
+                return out
+            return detect_haar
+    return None
 
 # Must match the speed-up applied in video_processor.process_video().
 SPEED = 1.2
@@ -309,20 +389,16 @@ def detect_facecam(video_path, start, raw_dur, samples=16):
     the clip. Returns a crop box (x, y, w, h) in source pixels sized for the
     1080x640 top panel of the split layout, or None.
 
-    Detection runs on the full frame AND on each corner quadrant upscaled
-    2x (facecam faces are often too small for the cascade at full-frame
-    scale), with looser Haar settings; cross-sample consistency in
-    _facecam_box rejects the false positives that looser settings allow.
+    YuNet is the primary detector (OpenCV 5.1 in GitHub Actions has no
+    CascadeClassifier); the Haar fallback also scans each corner quadrant
+    upscaled 2x. Cross-sample consistency in _facecam_box rejects false
+    positives.
     """
     try:
         import cv2
     except ImportError:
         return None
     try:
-        cascade = cv2.CascadeClassifier(_FACE_MODEL)
-        if cascade.empty():
-            logging.warning("[smart] Face model could not be loaded; skipping facecam detection.")
-            return None
         cap = cv2.VideoCapture(video_path)
         if not cap.isOpened():
             return None
@@ -331,31 +407,20 @@ def detect_facecam(video_path, start, raw_dur, samples=16):
         if W <= 0 or H <= 0 or W / H < 1.3:   # only for landscape sources
             cap.release()
             return None
-
-        def detect(gray, ox, oy, scale):
-            faces = cascade.detectMultiScale(
-                gray, scaleFactor=1.05, minNeighbors=4,
-                minSize=(max(20, int(gray.shape[1] * 0.04)),) * 2,
-                maxSize=(int(gray.shape[1] * 0.6),) * 2,
-            )
-            return [(ox + (x + w / 2) / scale, oy + (y + h / 2) / scale, w / scale)
-                    for (x, y, w, h) in faces]
+        detect = _make_face_detector(cv2, W, H)
+        if detect is None:
+            cap.release()
+            logging.warning("[smart] No face detector available in this OpenCV build; skipping facecam.")
+            return None
 
         found = []
-        qw, qh = W // 2, H // 2
-        quadrants = [(0, 0), (qw, 0), (0, qh), (qw, qh)]
         for k in range(samples):
             t = start + raw_dur * (k + 0.5) / samples
             cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000)
             ok, frame = cap.read()
             if not ok:
                 continue
-            gray = cv2.equalizeHist(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY))
-            found += detect(gray, 0, 0, 1.0)
-            for ox, oy in quadrants:
-                quad = cv2.resize(gray[oy:oy + qh, ox:ox + qw], None, fx=2, fy=2,
-                                  interpolation=cv2.INTER_LINEAR)
-                found += detect(quad, ox, oy, 2.0)
+            found += detect(frame)
         cap.release()
 
         box = _facecam_box(found, W, H, samples)
