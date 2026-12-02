@@ -1,0 +1,50 @@
+[
+  {
+    "video_id": "QFWU-lyScOw",
+    "publish_time": "2026-12-02T14:42:22.090055+00:00",
+    "choices": {
+      "framing": "blur",
+      "punch_ins": "on",
+      "headline_font": "bebas",
+      "caption_font": "bangers",
+      "clip_length": "medium",
+      "moment_style": "speech"
+    },
+    "rewarded": false,
+    "source_clip": "SmokyTacitSnoodFeelsBadMan-zvz9XLj6S9GzzxP1",
+    "length_s": 21.3,
+    "layout": "blur"
+  },
+  {
+    "video_id": "Fu0byyCvZ7I",
+    "publish_time": "2026-12-02T16:42:22.090055+00:00",
+    "choices": {
+      "framing": "blur",
+      "punch_ins": "off",
+      "headline_font": "bebas",
+      "caption_font": "bangers",
+      "clip_length": "short",
+      "moment_style": "speech"
+    },
+    "rewarded": false,
+    "source_clip": "ResoluteSmokyManateeUWot-YxN83PwZ-2B3aO3p",
+    "length_s": 15.0,
+    "layout": "blur"
+  },
+  {
+    "video_id": "XF_SX1FX2Lk",
+    "publish_time": "2026-12-02T18:42:22.090055+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "on",
+      "headline_font": "bebas",
+      "caption_font": "bebas",
+      "clip_length": "long",
+      "moment_style": "audio"
+    },
+    "rewarded": false,
+    "source_clip": "FunnyGentleClipsdadCopyThis-LrygoNZfd5e_McCU",
+    "length_s": 35.6,
+    "layout": "blur"
+  }
+]
