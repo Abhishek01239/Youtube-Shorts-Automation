@@ -406,5 +406,59 @@
     "layout": "split",
     "moment_type": "funny",
     "moment_confidence": 0.53
+  },
+  {
+    "video_id": "C3OVD-5MoAk",
+    "publish_time": "2026-12-04T03:21:11.568792+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "off",
+      "headline_font": "bangers",
+      "caption_font": "luckiest",
+      "clip_length": "short",
+      "moment_style": "speech"
+    },
+    "rewarded": false,
+    "source_clip": "ComfortableSpineyParrotCmonBruh-_21kIYSOSTI02qvz",
+    "length_s": 24.9,
+    "layout": "split",
+    "moment_type": "fail",
+    "moment_confidence": 0.68
+  },
+  {
+    "video_id": "FIHruyIgwIE",
+    "publish_time": "2026-12-04T05:21:11.568792+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "off",
+      "headline_font": "anton",
+      "caption_font": "bangers",
+      "clip_length": "medium",
+      "moment_style": "action"
+    },
+    "rewarded": false,
+    "source_clip": "PoliteBlatantPterodactylEagleEye-OdEQj2XIWSKoPlyn",
+    "length_s": 26.3,
+    "layout": "split",
+    "moment_type": "insane",
+    "moment_confidence": 0.67
+  },
+  {
+    "video_id": "tRbQx8cTmL4",
+    "publish_time": "2026-12-04T07:21:11.568792+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "on",
+      "headline_font": "bebas",
+      "caption_font": "anton",
+      "clip_length": "short",
+      "moment_style": "balanced"
+    },
+    "rewarded": false,
+    "source_clip": "SavoryUgliestPorpoiseSwiftRage-WLa4YMsHOB3xgI2G",
+    "length_s": 19.1,
+    "layout": "split",
+    "moment_type": "funny",
+    "moment_confidence": 0.66
   }
 ]
