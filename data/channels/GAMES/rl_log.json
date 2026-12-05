@@ -460,5 +460,41 @@
     "layout": "split",
     "moment_type": "funny",
     "moment_confidence": 0.66
+  },
+  {
+    "video_id": "sH_kdXFjg_8",
+    "publish_time": "2026-12-05T10:13:05.490004+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "on",
+      "headline_font": "luckiest",
+      "caption_font": "bangers",
+      "clip_length": "long",
+      "moment_style": "speech"
+    },
+    "rewarded": false,
+    "source_clip": "NurturingDaintyRabbitFutureMan-WahUoBli5DozikpI",
+    "length_s": 35.0,
+    "layout": "blur",
+    "moment_type": "rage",
+    "moment_confidence": 0.93
+  },
+  {
+    "video_id": "Opz-C2UfJiQ",
+    "publish_time": "2026-12-05T12:13:05.490004+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "on",
+      "headline_font": "bebas",
+      "caption_font": "anton",
+      "clip_length": "short",
+      "moment_style": "speech"
+    },
+    "rewarded": false,
+    "source_clip": "ResilientIronicBurritoPupper-M9QcCF_HSX5Agzek",
+    "length_s": 15.0,
+    "layout": "split",
+    "moment_type": "insane",
+    "moment_confidence": 0.5
   }
 ]
