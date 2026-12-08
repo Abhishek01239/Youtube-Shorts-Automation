@@ -758,12 +758,23 @@
       "clip_length": "long",
       "moment_style": "speech"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "NurturingDaintyRabbitFutureMan-WahUoBli5DozikpI",
     "length_s": 35.0,
     "layout": "blur",
     "moment_type": "rage",
-    "moment_confidence": 0.93
+    "moment_confidence": 0.93,
+    "reward": 0.3613,
+    "metrics": {
+      "views": 193,
+      "engaged_views": 56,
+      "avg_view_pct": 51.77,
+      "avg_view_sec": 15.0,
+      "subs": 0,
+      "likes": 3,
+      "source": "analytics"
+    },
+    "scored_at": "2026-12-08T11:06:46.359341+00:00"
   },
   {
     "video_id": "Opz-C2UfJiQ",
@@ -890,5 +901,59 @@
     "layout": "crop",
     "moment_type": "insane",
     "moment_confidence": 0.75
+  },
+  {
+    "video_id": "zsgC1_5lYhE",
+    "publish_time": "2026-12-08T13:06:49.139025+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "off",
+      "headline_font": "bangers",
+      "caption_font": "luckiest",
+      "clip_length": "medium",
+      "moment_style": "speech"
+    },
+    "rewarded": false,
+    "source_clip": "ArtsyTriangularDoveTBCheesePull-vx_7ImE57RPv2kT6",
+    "length_s": 24.8,
+    "layout": "split",
+    "moment_type": "funny",
+    "moment_confidence": 0.64
+  },
+  {
+    "video_id": "vypOkkSO24A",
+    "publish_time": "2026-12-08T15:06:49.139025+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "off",
+      "headline_font": "bangers",
+      "caption_font": "bangers",
+      "clip_length": "short",
+      "moment_style": "speech"
+    },
+    "rewarded": false,
+    "source_clip": "ThirstySeductivePeppermintKippa-_4lSbbRVVuwFyPyj",
+    "length_s": 15.8,
+    "layout": "split",
+    "moment_type": "clutch",
+    "moment_confidence": 0.79
+  },
+  {
+    "video_id": "N-8NbuKTUUQ",
+    "publish_time": "2026-12-08T17:06:49.139025+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "on",
+      "headline_font": "bebas",
+      "caption_font": "bebas",
+      "clip_length": "short",
+      "moment_style": "action"
+    },
+    "rewarded": false,
+    "source_clip": "RoundRacyDogMingLee-TTkBmOahrzZVliFJ",
+    "length_s": 18.4,
+    "layout": "split",
+    "moment_type": "fail",
+    "moment_confidence": 0.56
   }
 ]
