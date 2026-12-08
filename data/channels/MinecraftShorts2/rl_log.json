@@ -3054,12 +3054,23 @@
       "clip_length": "short",
       "moment_style": "action"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "CuriousCoweringBaboonDBstyle-EsAZnjHNzWKpPqrE",
     "length_s": 20.3,
     "layout": "blur",
     "moment_type": "fail",
-    "moment_confidence": 0.52
+    "moment_confidence": 0.52,
+    "reward": 0.5291,
+    "metrics": {
+      "views": 69,
+      "engaged_views": 10,
+      "avg_view_pct": 76.37,
+      "avg_view_sec": 13.0,
+      "subs": 0,
+      "likes": 0,
+      "source": "analytics"
+    },
+    "scored_at": "2026-12-08T11:07:53.293517+00:00"
   },
   {
     "video_id": "FjAZ8LwCv7g",
@@ -3150,5 +3161,59 @@
     "layout": "crop",
     "moment_type": "insane",
     "moment_confidence": 0.67
+  },
+  {
+    "video_id": "WKSBQQti7Ck",
+    "publish_time": "2026-12-08T13:07:55.738217+00:00",
+    "choices": {
+      "framing": "crop",
+      "punch_ins": "on",
+      "headline_font": "bebas",
+      "caption_font": "luckiest",
+      "clip_length": "short",
+      "moment_style": "balanced"
+    },
+    "rewarded": false,
+    "source_clip": "PerfectDelightfulPigeonDBstyle-NpW7-YjGTnfJD3x_",
+    "length_s": 24.0,
+    "layout": "crop",
+    "moment_type": "fail",
+    "moment_confidence": 0.65
+  },
+  {
+    "video_id": "rEvrUL1KxXg",
+    "publish_time": "2026-12-08T15:07:55.738217+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "off",
+      "headline_font": "luckiest",
+      "caption_font": "bangers",
+      "clip_length": "medium",
+      "moment_style": "balanced"
+    },
+    "rewarded": false,
+    "source_clip": "NurturingIntelligentOryxBloodTrail-4AwDMSXLVLSTCijb",
+    "length_s": 30.8,
+    "layout": "blur",
+    "moment_type": "insane",
+    "moment_confidence": 0.7
+  },
+  {
+    "video_id": "xyFej40s0Vo",
+    "publish_time": "2026-12-08T17:07:55.738217+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "on",
+      "headline_font": "bangers",
+      "caption_font": "anton",
+      "clip_length": "medium",
+      "moment_style": "action"
+    },
+    "rewarded": false,
+    "source_clip": "InquisitiveSucculentMouseSMOrc--KWOp0EohXC2ajRS",
+    "length_s": 25.8,
+    "layout": "split",
+    "moment_type": "funny",
+    "moment_confidence": 0.64
   }
 ]
