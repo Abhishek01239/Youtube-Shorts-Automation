@@ -17,7 +17,9 @@
         "Grand Theft Auto VI"
       ]
     },
-    "paused_until": "2026-09-14"
+    "paused_until": "2026-09-14",
+    "upscale_4k": true,
+    "upscale_mode": "quality"
   },
   {
     "channel_name": "ExistingChannel",
@@ -37,7 +39,9 @@
         "Minecraft"
       ]
     },
-    "paused_until": "2099-12-31"
+    "paused_until": "2099-12-31",
+    "upscale_4k": true,
+    "upscale_mode": "quality"
   },
   {
     "channel_name": "GAMES",
@@ -57,7 +61,9 @@
         "Grand Theft Auto VI"
       ]
     },
-    "paused_until": "2026-09-14"
+    "paused_until": "2026-09-14",
+    "upscale_4k": true,
+    "upscale_mode": "quality"
   },
   {
     "channel_name": "MinecraftShorts",
@@ -77,7 +83,9 @@
         "Grand Theft Auto VI"
       ]
     },
-    "paused_until": "2026-09-14"
+    "paused_until": "2026-09-14",
+    "upscale_4k": true,
+    "upscale_mode": "quality"
   },
   {
     "channel_name": "FacebookGaming",
@@ -101,7 +109,9 @@
         "Minecraft"
       ]
     },
-    "paused_until": "2099-12-31"
+    "paused_until": "2099-12-31",
+    "upscale_4k": true,
+    "upscale_mode": "quality"
   },
   {
     "channel_name": "MinecraftShorts2",
@@ -121,7 +131,9 @@
         "Grand Theft Auto VI"
       ]
     },
-    "paused_until": ""
+    "paused_until": "",
+    "upscale_4k": true,
+    "upscale_mode": "quality"
   },
   {
     "channel_name": "AINEWS",
@@ -142,6 +154,8 @@
         "https://news.google.com/rss/search?q=technology&hl=en-US&gl=US&ceid=US:en"
       ]
     },
-    "platform": "youtube"
+    "platform": "youtube",
+    "upscale_4k": true,
+    "upscale_mode": "quality"
   }
 ]
