@@ -3103,12 +3103,23 @@
       "clip_length": "long",
       "moment_style": "action"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "UnsightlyAmazingKiwiPoooound-SzGDLD4gRN8GtVDd",
     "length_s": 27.0,
     "layout": "split",
     "moment_type": "insane",
-    "moment_confidence": 0.7
+    "moment_confidence": 0.7,
+    "reward": 0.2107,
+    "metrics": {
+      "views": 67,
+      "engaged_views": 11,
+      "avg_view_pct": 34.17,
+      "avg_view_sec": 7.0,
+      "subs": 0,
+      "likes": 1,
+      "source": "analytics"
+    },
+    "scored_at": "2026-12-08T11:06:39.893468+00:00"
   },
   {
     "video_id": "e3mA0wjtX3E",
@@ -3253,5 +3264,59 @@
     "layout": "split",
     "moment_type": "insane",
     "moment_confidence": 0.78
+  },
+  {
+    "video_id": "bGpxEURztEw",
+    "publish_time": "2026-12-08T13:06:42.882967+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "off",
+      "headline_font": "bebas",
+      "caption_font": "bebas",
+      "clip_length": "medium",
+      "moment_style": "speech"
+    },
+    "rewarded": false,
+    "source_clip": "HardPuzzledSwanPunchTrees-E3zUNzMAK_sEuE-K",
+    "length_s": 31.7,
+    "layout": "split",
+    "moment_type": "funny",
+    "moment_confidence": 0.7
+  },
+  {
+    "video_id": "Xsob-bi6024",
+    "publish_time": "2026-12-08T15:06:42.882967+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "off",
+      "headline_font": "bebas",
+      "caption_font": "bebas",
+      "clip_length": "medium",
+      "moment_style": "action"
+    },
+    "rewarded": false,
+    "source_clip": "SpookyVainChoughSpicyBoy-pDKrZPBLEhurtAgm",
+    "length_s": 39.3,
+    "layout": "split",
+    "moment_type": "insane",
+    "moment_confidence": 0.72
+  },
+  {
+    "video_id": "ZiOo0gulq6k",
+    "publish_time": "2026-12-08T17:06:42.882967+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "off",
+      "headline_font": "anton",
+      "caption_font": "bebas",
+      "clip_length": "short",
+      "moment_style": "speech"
+    },
+    "rewarded": false,
+    "source_clip": "PuzzledTrustworthyWolverineMoreCowbell-Aciwt3UCtjNHL-r0",
+    "length_s": 15.0,
+    "layout": "split",
+    "moment_type": "insane",
+    "moment_confidence": 0.5
   }
 ]
