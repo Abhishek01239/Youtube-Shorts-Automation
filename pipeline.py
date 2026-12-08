@@ -15,6 +15,11 @@ from highlight_detector import get_highlights, get_full_clip_range
 from video_processor import process_video, process_compilation_video, get_video_duration, get_video_height
 from minecraft_captions import add_captions
 from quality_enhancer import enhance_video
+# 4K upscale for Shorts (fail-open: pipeline works without it)
+try:
+    from video_upscale_to_4k import upscale_video
+except Exception:
+    upscale_video = None
 from smart_editing import (short_window, analyze_clip, transcribe_full, words_for_short,
                            find_hype_moments, zoom_expressions, detect_facecam)
 from moment_finder import find_best_moment
@@ -446,6 +451,33 @@ def run_channel_pipeline(channel, default_count=6, default_gap=2):
                 headline_font=eff.get("headline_font"),
                 credit=streamer if channel.get("credit_streamer", True) else None,
             )
+
+        # 5c. 4K upscale for Shorts — AFTER enhance_video (which masters
+        # at 1080x1920), BEFORE upload. The finished Short is upscaled
+        # to 2160x3840 vertical 4K, then that file is passed to
+        # upload_short() in the SAME run — no second workflow, no
+        # re-download, no duplicate upload.
+        # Never blocks the upload: on failure the enhanced file is used.
+        # Disable per channel with "upscale_4k": false in channels.json,
+        # or globally for a run with UPSCALE_4K=0.
+        if (
+            upscale_video is not None
+            and channel.get("upscale_4k", True)
+            and os.getenv("UPSCALE_4K", "1") not in ("0", "false", "False")
+        ):
+            try:
+                upscaled_path = os.path.join(
+                    config.get_processed_dir(), f"upscaled_{video['video_id']}.mp4"
+                )
+                result = upscale_video(
+                    processed_path, upscaled_path, target="4k",
+                    mode=channel.get("upscale_mode", "quality"),
+                )
+                if result and os.path.exists(result):
+                    processed_path = result
+                    logging.info(f"[+] 4K upscale done: {processed_path}")
+            except Exception as e:
+                logging.warning(f"[!] 4K upscale failed, uploading enhanced file: {e}")
 
         # 7. Calculate Scheduled Publish Time
         scheduled_time = base_publish_time + timedelta(hours=uploaded_count * interval_hours)
