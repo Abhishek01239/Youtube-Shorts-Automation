@@ -787,12 +787,23 @@
       "clip_length": "short",
       "moment_style": "speech"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "ResilientIronicBurritoPupper-M9QcCF_HSX5Agzek",
     "length_s": 15.0,
     "layout": "split",
     "moment_type": "insane",
-    "moment_confidence": 0.5
+    "moment_confidence": 0.5,
+    "reward": 0.7626,
+    "metrics": {
+      "views": 305,
+      "engaged_views": 55,
+      "avg_view_pct": 118.34,
+      "avg_view_sec": 11.0,
+      "subs": 0,
+      "likes": 0,
+      "source": "analytics"
+    },
+    "scored_at": "2026-12-09T11:49:38.749782+00:00"
   },
   {
     "video_id": "MaZaCr3I3cc",
@@ -955,5 +966,59 @@
     "layout": "split",
     "moment_type": "fail",
     "moment_confidence": 0.56
+  },
+  {
+    "video_id": "ROZiNaMkIm4",
+    "publish_time": "2026-12-09T13:49:40.865679+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "on",
+      "headline_font": "bebas",
+      "caption_font": "anton",
+      "clip_length": "short",
+      "moment_style": "action"
+    },
+    "rewarded": false,
+    "source_clip": "PlacidExcitedWormFeelsBadMan-TqMxY41C_DuyqHMg",
+    "length_s": 15.4,
+    "layout": "split",
+    "moment_type": "clutch",
+    "moment_confidence": 0.68
+  },
+  {
+    "video_id": "X8nYUfbNd4I",
+    "publish_time": "2026-12-09T15:49:40.865679+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "on",
+      "headline_font": "bebas",
+      "caption_font": "anton",
+      "clip_length": "long",
+      "moment_style": "balanced"
+    },
+    "rewarded": false,
+    "source_clip": "KathishPopularJackalDAESuppy-zWeBGf7lnfrTB0vC",
+    "length_s": 15.0,
+    "layout": "split",
+    "moment_type": "insane",
+    "moment_confidence": 0.5
+  },
+  {
+    "video_id": "pWEsQt9tAko",
+    "publish_time": "2026-12-09T17:49:40.865679+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "on",
+      "headline_font": "anton",
+      "caption_font": "bangers",
+      "clip_length": "short",
+      "moment_style": "action"
+    },
+    "rewarded": false,
+    "source_clip": "BoxyHelplessMooseChefFrank-VZh6NTgDZR38Dsqc",
+    "length_s": 25.8,
+    "layout": "split",
+    "moment_type": "insane",
+    "moment_confidence": 0.74
   }
 ]
