@@ -3278,12 +3278,23 @@
       "clip_length": "medium",
       "moment_style": "action"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "InquisitiveSucculentMouseSMOrc--KWOp0EohXC2ajRS",
     "length_s": 25.8,
     "layout": "split",
     "moment_type": "funny",
-    "moment_confidence": 0.64
+    "moment_confidence": 0.64,
+    "reward": 0.3922,
+    "metrics": {
+      "views": 142,
+      "engaged_views": 42,
+      "avg_view_pct": 53.57999999999999,
+      "avg_view_sec": 11.0,
+      "subs": 0,
+      "likes": 2,
+      "source": "analytics"
+    },
+    "scored_at": "2026-12-12T15:00:08.231455+00:00"
   },
   {
     "video_id": "vc31RxhbFNk",
@@ -3296,12 +3307,23 @@
       "clip_length": "long",
       "moment_style": "action"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "NurturingSpookyNightingaleHumbleLife-9HuJME5G_uXqfC_b",
     "length_s": 15.0,
     "layout": "blur",
     "moment_type": "insane",
-    "moment_confidence": 0.5
+    "moment_confidence": 0.5,
+    "reward": 0.8321,
+    "metrics": {
+      "views": 971,
+      "engaged_views": 289,
+      "avg_view_pct": 118.12,
+      "avg_view_sec": 7.0,
+      "subs": 0,
+      "likes": 6,
+      "source": "analytics"
+    },
+    "scored_at": "2026-12-12T15:00:08.231455+00:00"
   },
   {
     "video_id": "qlKQHMwT6L0",
@@ -3446,5 +3468,59 @@
     "layout": "blur",
     "moment_type": "insane",
     "moment_confidence": 0.74
+  },
+  {
+    "video_id": "qdNV4KlVgUg",
+    "publish_time": "2026-12-12T17:00:11.637627+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "off",
+      "headline_font": "luckiest",
+      "caption_font": "anton",
+      "clip_length": "short",
+      "moment_style": "action"
+    },
+    "rewarded": false,
+    "source_clip": "CleanAggressiveTildeMau5-7phSGoCpsb4EMXQ6",
+    "length_s": 20.0,
+    "layout": "split",
+    "moment_type": "funny",
+    "moment_confidence": 0.59
+  },
+  {
+    "video_id": "pOxhlChzbeA",
+    "publish_time": "2026-12-12T19:00:11.637627+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "on",
+      "headline_font": "luckiest",
+      "caption_font": "anton",
+      "clip_length": "short",
+      "moment_style": "balanced"
+    },
+    "rewarded": false,
+    "source_clip": "PlayfulWrongRedpandaPeteZaroll-hZ20Vkpp2uuKew4e",
+    "length_s": 17.7,
+    "layout": "split",
+    "moment_type": "rage",
+    "moment_confidence": 0.64
+  },
+  {
+    "video_id": "BXyG709qAQ0",
+    "publish_time": "2026-12-12T21:00:11.637627+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "on",
+      "headline_font": "bangers",
+      "caption_font": "luckiest",
+      "clip_length": "long",
+      "moment_style": "action"
+    },
+    "rewarded": false,
+    "source_clip": "SavageBenevolentCamelFunRun-eHHKrpDEDZlBAt25",
+    "length_s": 15.0,
+    "layout": "blur",
+    "moment_type": "rage",
+    "moment_confidence": 0.5
   }
 ]
