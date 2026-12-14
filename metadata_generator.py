@@ -155,8 +155,32 @@ def _call_groq(client, prompt):
     return None, None
 
 
-def generate_metadata(video_title, niche="gaming"):
-    """Generate Shorts metadata (title, description, tags) via Groq."""
+def _learning_block(style_hint=None, good_titles=None, bad_titles=None, moment_type=None):
+    """Extra prompt lines built from the channel's own analytics."""
+    lines = []
+    if moment_type:
+        lines.append(f"The moment in this clip is: {moment_type}.")
+    if style_hint:
+        lines.append(f"Title style for this one: {style_hint}")
+    if good_titles:
+        lines.append("These titles on this channel got the MOST views and watch time. "
+                     "Learn from their wording, length and hook (do not copy them):")
+        lines += [f"  + {t}" for t in good_titles]
+    if bad_titles:
+        lines.append("These titles FLOPPED. Avoid their style:")
+        lines += [f"  - {t}" for t in bad_titles]
+    if not lines:
+        return ""
+    return "\n    " + "\n    ".join(lines) + "\n"
+
+
+def generate_metadata(video_title, niche="gaming", style_hint=None, good_titles=None,
+                      bad_titles=None, moment_type=None):
+    """Generate Shorts metadata (title, description, tags) via Groq.
+
+    style_hint / good_titles / bad_titles / moment_type come from the RL
+    learner (rl/bandit.py), so titles follow what has worked on the channel.
+    """
     print(f"[*] Generating AI Metadata for niche '{niche}'...")
     niche_clean = "".join(c for c in niche if c.isalnum())
     fallback_data = {
@@ -173,7 +197,7 @@ def generate_metadata(video_title, niche="gaming"):
     client = Groq(api_key=GROQ_API_KEY)
     prompt = f"""
     You are an expert YouTube Shorts creator. Generate metadata for a Shorts video in the "{niche}" niche, curated from a video titled: "{video_title}".
-
+    {_learning_block(style_hint, good_titles, bad_titles, moment_type)}
     Output strictly in this JSON format:
     {{
         "title": "<Click-worthy title under 80 characters with 1-2 emojis>",

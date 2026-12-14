@@ -6,12 +6,20 @@ For every Short in rl_log.json that has been public for at least
 
   * Best:     YouTube Analytics API (needs the yt-analytics.readonly scope in the
               channel's token; re-run gen_token.py once to add it)
-              -> averageViewPercentage (retention), subscribersGained, views
-  * Fallback: YouTube Data API with YOUTUBE_API_KEY -> views, likes
+              -> views, engagedViews (viewers who did not swipe away),
+                 averageViewPercentage, watch time, likes, comments, shares,
+                 subscribersGained
+  * Fallback: YouTube Data API with YOUTUBE_API_KEY -> views, likes, comments
 
-Reward (0..1):
-  with retention:  0.60 * retention (25% watched = 0, 100% = 1) + 0.25 * views vs channel median + 0.15 * subs per 1k views
-  views only:      0.70 * views vs channel median + 0.30 * like rate
+Reward (0..1), built for channel growth (reach first, then holding viewers):
+  with analytics:  0.30 * views vs channel median
+                 + 0.25 * stayed-to-watch rate (engaged/views) vs channel median
+                 + 0.30 * retention (25% watched = 0, 100% = 1)
+                 + 0.15 * interactions per 1k views (likes, comments x2, shares x3, subs x10)
+  views only:      0.65 * views vs channel median + 0.35 * likes/comments per view
+
+Each score also teaches the content stats (streamer, game, moment type) and
+the title examples, and rl_report.md is rewritten with what is working.
 
 Usage:
     python -m rl.update_rewards --channels channels.json --channel MinecraftShorts2
@@ -71,7 +79,8 @@ def fetch_analytics(channel, video_ids, start_date):
                 ids="channel==MINE",
                 startDate=start_date,
                 endDate=datetime.now(timezone.utc).date().isoformat(),
-                metrics="views,engagedViews,averageViewPercentage,averageViewDuration,subscribersGained,likes",
+                metrics=("views,engagedViews,averageViewPercentage,averageViewDuration,"
+                         "estimatedMinutesWatched,subscribersGained,likes,comments,shares"),
                 dimensions="video",
                 filters="video==" + ",".join(batch),
                 maxResults=200,
@@ -84,8 +93,11 @@ def fetch_analytics(channel, video_ids, start_date):
                     "engaged_views": int(rec.get("engagedViews") or 0),
                     "avg_view_pct": float(rec.get("averageViewPercentage") or 0.0),
                     "avg_view_sec": float(rec.get("averageViewDuration") or 0.0),
+                    "minutes": float(rec.get("estimatedMinutesWatched") or 0.0),
                     "subs": int(rec.get("subscribersGained") or 0),
                     "likes": int(rec.get("likes") or 0),
+                    "comments": int(rec.get("comments") or 0),
+                    "shares": int(rec.get("shares") or 0),
                     "source": "analytics",
                 }
         return rows
@@ -94,7 +106,8 @@ def fetch_analytics(channel, video_ids, start_date):
         return None
 
 
-def fetch_public_stats(video_ids):
+def fetch_public_stats(video_ids, with_titles=False):
+    """Public stats (and titles) via the Data API. Titles come back under "_title"."""
     key = config.YOUTUBE_API_KEY
     if not key:
         logging.warning("[RL] No YOUTUBE_API_KEY; cannot read public stats.")
@@ -103,15 +116,19 @@ def fetch_public_stats(video_ids):
         from googleapiclient.discovery import build
         yt = build("youtube", "v3", developerKey=key, cache_discovery=False)
         rows = {}
+        part = "statistics,snippet" if with_titles else "statistics"
         for i in range(0, len(video_ids), 50):
-            resp = yt.videos().list(part="statistics", id=",".join(video_ids[i:i + 50])).execute()
+            resp = yt.videos().list(part=part, id=",".join(video_ids[i:i + 50])).execute()
             for item in resp.get("items", []):
                 st = item.get("statistics", {})
                 rows[item["id"]] = {
                     "views": int(st.get("viewCount") or 0),
                     "likes": int(st.get("likeCount") or 0),
+                    "comments": int(st.get("commentCount") or 0),
                     "source": "public",
                 }
+                if with_titles:
+                    rows[item["id"]]["_title"] = (item.get("snippet") or {}).get("title")
         return rows
     except Exception as e:
         logging.warning(f"[RL] Public stats failed: {e}")
@@ -121,16 +138,28 @@ def fetch_public_stats(video_ids):
 # ----------------------------------------------------------------------------
 # Reward
 # ----------------------------------------------------------------------------
-def compute_reward(m, median_views):
+def stay_rate(m):
+    """Share of viewers who kept watching instead of swiping away (Shorts)."""
+    views = m.get("views", 0)
+    if m.get("source") != "analytics" or not views or m.get("engaged_views") is None:
+        return None
+    return min(1.0, max(0.0, m["engaged_views"] / views))
+
+
+def compute_reward(m, median_views, median_stay=None):
     views = max(0, m.get("views", 0))
     views_rel = views / (views + max(1.0, median_views))          # 0.5 = median
     if m.get("source") == "analytics" and views > 0:
         # 25% watched -> 0, 100% -> 1 (Shorts can loop past 100%; capped at 1)
         retention = min(1.0, max(0.0, (m.get("avg_view_pct", 0.0) - 25.0) / 75.0))
-        subs_rel = min(1.0, (m.get("subs", 0) / views * 1000) / 5.0)
-        return 0.60 * retention + 0.25 * views_rel + 0.15 * subs_rel
-    like_rel = min(1.0, (m.get("likes", 0) / views) / 0.06) if views else 0.0
-    return 0.70 * views_rel + 0.30 * like_rel
+        stay = stay_rate(m) or 0.0
+        stay_rel = stay / (stay + max(0.02, median_stay or 0.25))  # 0.5 = channel median
+        per_1k = (m.get("likes", 0) + 2 * m.get("comments", 0) + 3 * m.get("shares", 0)
+                  + 10 * m.get("subs", 0)) / views * 1000
+        interact = min(1.0, per_1k / 40.0)
+        return 0.30 * views_rel + 0.25 * stay_rel + 0.30 * retention + 0.15 * interact
+    like_rel = min(1.0, ((m.get("likes", 0) + 2 * m.get("comments", 0)) / views) / 0.06) if views else 0.0
+    return 0.65 * views_rel + 0.35 * like_rel
 
 
 # ----------------------------------------------------------------------------
@@ -142,6 +171,12 @@ def update_channel(channel, min_age_hours=72, max_age_days=28):
     if not log:
         logging.info(f"[RL] {name}: nothing logged yet.")
         return 0
+    state = bandit.load_state(name)
+    if not state.get("backfilled_v2"):
+        n = bandit.backfill(state, log)
+        bandit.save_state(name, state)
+        bandit.write_report(name, state, log)
+        logging.info(f"[RL] {name}: learned publish times and moment types from {n} past Shorts.")
     now = datetime.now(timezone.utc)
     ready, expired = [], 0
     for entry in log:
@@ -170,29 +205,53 @@ def update_channel(channel, min_age_hours=72, max_age_days=28):
     missing = [i for i in ids if i not in metrics]
     if missing:
         metrics.update(fetch_public_stats(missing))
+    # Titles feed the title writer's "what worked" examples.
+    # Includes recently scored Shorts from before titles were saved (one-time).
+    need = [e for e, _ in ready] + [e for e in log[-80:] if e.get("reward") is not None]
+    no_title = list(dict.fromkeys(e["video_id"] for e in need if not e.get("title")))
+    if no_title:
+        titles = {vid: row.get("_title") for vid, row in
+                  fetch_public_stats(no_title, with_titles=True).items()}
+        for e in need:
+            if not e.get("title") and titles.get(e["video_id"]):
+                e["title"] = titles[e["video_id"]]
 
     state = bandit.load_state(name)
     batch_views = [metrics[i]["views"] for i in ids if i in metrics]
     history = state.get("recent_views", []) + batch_views
     median_views = statistics.median(history) if history else 1.0
+    batch_stay = [r for r in (stay_rate(metrics[i]) for i in ids if i in metrics) if r is not None]
+    stay_history = state.get("recent_stay", []) + batch_stay
+    median_stay = statistics.median(stay_history) if stay_history else None
 
     scored = 0
-    for entry, _ in ready:
+    for entry, published in ready:
         m = metrics.get(entry["video_id"])
         if not m:
             continue   # stats not available yet (e.g. still processing); try next run
-        reward = compute_reward(m, median_views)
-        bandit.update(state, entry["choices"], reward)
+        reward = compute_reward(m, median_views, median_stay)
+        choices = dict(entry.get("choices") or {})
+        if "publish_slot" not in choices:   # Shorts logged before slots were learned
+            choices["publish_slot"] = bandit.slot_for_time(published.astimezone(timezone.utc))
+        bandit.update(state, choices, reward)
+        bandit.update_content(state, {
+            "streamer": entry.get("streamer"),
+            "game": entry.get("game"),
+            "moment_type": entry.get("moment_type"),
+        }, reward)
         entry.update({"rewarded": True, "reward": round(reward, 4), "metrics": m,
                       "scored_at": now.isoformat()})
         scored += 1
         logging.info(f"[RL] {entry['video_id']}: reward {reward:.2f} "
                      f"({m['source']}, views {m['views']}"
-                     + (f", watched {m['avg_view_pct']:.0f}%" if m.get("source") == "analytics" else "") + ")")
+                     + (f", watched {m['avg_view_pct']:.0f}%, stayed {stay_rate(m) or 0:.0%}"
+                        if m.get("source") == "analytics" else "") + ")")
 
     state["recent_views"] = history[-MAX_TRACKED_VIEWS:]
+    state["recent_stay"] = stay_history[-MAX_TRACKED_VIEWS:]
     bandit.save_state(name, state)
     bandit.save_log(name, log)
+    bandit.write_report(name, state, log)
     logging.info(f"[RL] {name}: scored {scored} Short(s), median views {median_views:.0f}. Current beliefs:\n"
                  + bandit.summary(state))
     return scored

@@ -103,6 +103,11 @@ FONTS_DIR = os.path.join(ASSETS_DIR, "fonts")
 # plus headroom for manual/dispatch runs.
 MAX_UPLOADS_PER_DAY = 24
 
+# Hard cap on Shorts per channel per day (UTC). Counted both by the day they
+# are uploaded and by the day they go public. Override per channel with
+# "max_shorts_per_day" in channels.json.
+MAX_SHORTS_PER_DAY = 3
+
 # Target Gaming Categories (Strictly GTA 5, GTA 6, Indian Bike Driving 3D, and Call of Duty ONLY)
 TARGET_GAMES = [
     "Grand Theft Auto V",

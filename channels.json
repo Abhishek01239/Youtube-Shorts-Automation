@@ -5,8 +5,9 @@
     "upload_schedule": {
       "interval_hours": 2
     },
-    "videos_per_run": 1,
+    "videos_per_run": 0,
     "shorts_per_run": 3,
+    "max_shorts_per_day": 3,
     "min_video_seconds": 1200,
     "max_video_seconds": 2400,
     "use_bgm": false,
@@ -25,8 +26,9 @@
     "upload_schedule": {
       "interval_hours": 2
     },
-    "videos_per_run": 1,
+    "videos_per_run": 0,
     "shorts_per_run": 3,
+    "max_shorts_per_day": 3,
     "min_video_seconds": 1200,
     "max_video_seconds": 2400,
     "use_bgm": false,
@@ -45,8 +47,9 @@
     "upload_schedule": {
       "interval_hours": 2
     },
-    "videos_per_run": 1,
+    "videos_per_run": 0,
     "shorts_per_run": 3,
+    "max_shorts_per_day": 3,
     "min_video_seconds": 1200,
     "max_video_seconds": 2400,
     "use_bgm": false,
@@ -65,8 +68,9 @@
     "upload_schedule": {
       "interval_hours": 2
     },
-    "videos_per_run": 1,
+    "videos_per_run": 0,
     "shorts_per_run": 3,
+    "max_shorts_per_day": 3,
     "min_video_seconds": 1200,
     "max_video_seconds": 2400,
     "use_bgm": false,
@@ -86,8 +90,9 @@
     "upload_schedule": {
       "interval_hours": 2
     },
-    "videos_per_run": 1,
-    "shorts_per_run": 10,
+    "videos_per_run": 0,
+    "shorts_per_run": 3,
+    "max_shorts_per_day": 3,
     "min_video_seconds": 1200,
     "max_video_seconds": 2400,
     "use_bgm": false,
@@ -109,8 +114,9 @@
     "upload_schedule": {
       "interval_hours": 2
     },
-    "videos_per_run": 1,
+    "videos_per_run": 0,
     "shorts_per_run": 3,
+    "max_shorts_per_day": 3,
     "min_video_seconds": 1200,
     "max_video_seconds": 2400,
     "use_bgm": false,
@@ -130,7 +136,8 @@
       "interval_hours": 2
     },
     "videos_per_run": 0,
-    "shorts_per_run": 5,
+    "shorts_per_run": 3,
+    "max_shorts_per_day": 3,
     "use_bgm": false,
     "youtube_oauth_credentials": "data/channels/AINEWS/token.json",
     "source_configuration": {

@@ -2,7 +2,9 @@ name: Scheduled Twitch to YouTube Shorts Automation
 
 on:
   schedule:
-    # Trigger ONCE daily at 03:30 UTC (09:00 AM IST — morning 5-10am window)
+    # Trigger ONCE daily at 00:30 UTC (06:00 AM IST). Each run makes at most 3 Shorts
+    # (daily cap, enforced in code) and schedules them at the publish hours the RL
+    # learner has found to bring the most views.
     - cron: '30 0 * * *'
   workflow_dispatch:
     inputs:
@@ -108,7 +110,7 @@ jobs:
           git config user.email "actions@github.com"
           git config user.name "github-actions[bot]"
           for i in 1 2 3 4 5; do
-            find data/channels -type f \( -name "seen_videos.txt" -o -name "upload_log.json" -o -name "rl_state.json" -o -name "rl_log.json" \) -exec git add {} +
+            find data/channels -type f \( -name "seen_videos.txt" -o -name "upload_log.json" -o -name "rl_state.json" -o -name "rl_log.json" -o -name "rl_report.md" \) -exec git add {} +
             if git diff --cached --quiet; then
               echo "No history changes for ${{ matrix.channel }}"
               break

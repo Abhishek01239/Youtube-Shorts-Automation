@@ -69,39 +69,62 @@ def get_authenticated_service(token_info=None, token_path=None):
             
     return build('youtube', 'v3', credentials=creds)
 
-def get_upload_count_today():
+def _read_upload_log():
     log_file = config.get_upload_log_file()
     if not os.path.exists(log_file):
-        return 0
+        return []
     with open(log_file, 'r', encoding='utf-8') as f:
         try:
             logs = json.load(f)
-            today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
-            return sum(1 for log in logs if log.get('date') == today)
+            return logs if isinstance(logs, list) else []
         except json.JSONDecodeError:
-            return 0
+            return []
 
-def log_upload(video_id):
+
+def get_upload_count_today():
+    """Uploads (Shorts and videos) made today (UTC) for the active channel."""
+    today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+    return sum(1 for log in _read_upload_log() if log.get('date') == today)
+
+
+def get_scheduled_count_for_day(day):
+    """How many uploads are set to go public on `day` (a date, UTC).
+
+    Used to make sure no calendar day ever gets more than the daily Short cap,
+    even when a run is started by hand or scheduled times spill into tomorrow.
+    Entries without a publish time count on the day they were uploaded.
+    """
+    key = day.strftime('%Y-%m-%d')
+    n = 0
+    for log in _read_upload_log():
+        pt = log.get('publish_time')
+        if pt:
+            if str(pt)[:10] == key:
+                n += 1
+        elif log.get('date') == key:
+            n += 1
+    return n
+
+
+def log_upload(video_id, publish_time=None, kind="short"):
     log_file = config.get_upload_log_file()
-    logs = []
-    if os.path.exists(log_file):
-        with open(log_file, 'r', encoding='utf-8') as f:
-            try:
-                logs = json.load(f)
-            except:
-                pass
-                
-    logs.append({
+    logs = _read_upload_log()
+
+    entry = {
         'video_id': video_id,
         'date': datetime.now(timezone.utc).strftime('%Y-%m-%d'),
-        'time': datetime.now(timezone.utc).isoformat()
-    })
-    
+        'time': datetime.now(timezone.utc).isoformat(),
+        'kind': kind,
+    }
+    if publish_time is not None:
+        entry['publish_time'] = publish_time.astimezone(timezone.utc).isoformat()
+    logs.append(entry)
+
     # Ensure parent dir exists
     parent_dir = os.path.dirname(os.path.abspath(log_file))
     if parent_dir:
         os.makedirs(parent_dir, exist_ok=True)
-        
+
     with open(log_file, 'w', encoding='utf-8') as f:
         json.dump(logs, f, indent=4)
 
@@ -165,7 +188,7 @@ def _upload(video_path, metadata, schedule_time=None, token_info=None, token_pat
             logging.info(f"[-] Uploaded {int(status.progress() * 100)}%")
 
     logging.info(f"[+] Upload Complete! Video ID: {response['id']} (Status: {status_payload['privacyStatus']})")
-    log_upload(response['id'])
+    log_upload(response['id'], publish_time=schedule_time, kind="short" if is_short else "video")
     return response['id']
 
 

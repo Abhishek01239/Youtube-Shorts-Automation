@@ -73,27 +73,26 @@ def process_news_channel(channel_config, platform="youtube"):
     if not news_items:
         print("[-] No news headlines found (News API)")
         return {"channel_name": channel_name, "shorts_created": 0, "uploads": [], "status": "No news headlines", "error": None}
+    # Daily cap (default 3 Shorts per channel per day), shared with pipeline.py.
+    try:
+        import config
+        from youtube_uploader import get_upload_count_today
+        cap = int(channel_config.get("max_shorts_per_day", getattr(config, "MAX_SHORTS_PER_DAY", 3)))
+        remaining = max(0, min(cap, int(channel_config.get("shorts_per_run", cap))) - get_upload_count_today())
+    except Exception:
+        remaining = 3
+    if remaining <= 0:
+        print("[!] Daily Short cap reached. Nothing to upload today.")
+        return {"channel_name": channel_name, "shorts_created": 0, "uploads": [], "status": "Skipped (daily cap reached)", "error": None}
     results = []
-    for item in news_items[:5]:
+    for item in news_items[:remaining]:
         print(f"[*] News item: {item['title']}")
-        video_path = f"data/processed/{item['video_id']}_news.mp4"
         # Create real video file (news bulletin) so upload succeeds
         video_path = create_news_clip({**item, "video_id": item["video_id"], "thumbnail_url": item.get("thumbnail_url", "")}, "data/processed", platform=platform)
-        # Ensure the file exists (fallback to placeholder if generation fails)
+        # Never upload a blank placeholder: it hurts the channel. Skip instead.
         if not video_path or not os.path.exists(video_path):
-            # Minimal placeholder: black 1080p 60s video via ffmpeg
-            placeholder_path = f"data/processed/{item['video_id']}_news.mp4"
-            try:
-                import subprocess
-                subprocess.run([
-                    'ffmpeg', '-y', '-f', 'lavfi',
-                    'color=c=black:s=1920x1080:d=60',
-                    '-c:v', 'libx264', '-t', '60', placeholder_path
-                ], check=True, capture_output=True)
-                video_path = placeholder_path
-                print(f"[*] Placeholder video created: {video_path}")
-            except Exception:
-                video_path = None
+            print(f"[-] News clip could not be built; skipping: {item['title']}")
+            continue
         try:
             uploaded_id = upload_short(
                 video_path,

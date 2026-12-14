@@ -12,8 +12,8 @@ An automated production pipeline that fetches trending gaming clips from the **T
 - **Shorts Video Processor**: Crops, scales, sharpens, and speeds up 16:9 gameplay into pristine 9:16 vertical 1080p video (< 45 seconds).
 - **Groq Llama 3.3 Metadata**: Generates viral titles, SEO descriptions, and tags.
 - **YouTube OAuth2 Uploader**: Automatically uploads Shorts to YouTube with `#shorts` tags.
-- **Long-form Compilation Videos**: Also builds regular 16:9 1080p videos (several clips stitched with BGM) and schedules them as standard YouTube uploads (no `#shorts`).
-- **GitHub Actions 24/7 Scheduler**: Automatically runs 6 times daily (`0 6,9,12,15,18,21 * * *` UTC).
+- **Long-form Compilation Videos** (off by default): can build regular 16:9 1080p videos when `allow_long_videos` is set.
+- **GitHub Actions Scheduler**: Runs once daily (`30 0 * * *` UTC) and schedules up to 3 Shorts per channel.
 
 ---
 
@@ -34,12 +34,20 @@ Every Short goes through: AI clip picker → moment finder → layout → zoom p
 | `min_source_height` | `480` | Skip clips below this resolution. |
 | `enhance_quality` | `true` | Final mastering pass (sharpening, -14 LUFS loudness, high-quality encode). |
 
-## 🧠 Self-improving editing (RL bandit)
+## 📅 Daily limit: 3 Shorts, no long videos
 
-Every YouTube Short is edited with a style chosen by a **multi-armed bandit** (a simple form of reinforcement learning) that learns from how your past Shorts performed.
+- Every channel posts **at most 3 Shorts per day** (`max_shorts_per_day`, default 3 in `config.py`). The cap is checked against both the day a Short is uploaded and the day it goes public, so a second or manual run on the same day uploads nothing.
+- Long-form compilation videos are **off**. To turn them back on for a channel, set `"allow_long_videos": true` and `videos_per_run` > 0.
 
-- **What it chooses** for each Short: layout (`auto` / `blur` / `crop`), punch-ins (on / off), headline font, caption font, clip length (15-25 / 25-35 / 35-45 s) and moment style (how the moment finder weighs loudness, on-screen motion and speech).
-- **How it learns:** before each run, `python -m rl.update_rewards` scores every Short that has been public for 72 h. The score mostly comes from **retention (average % watched)**, plus subscribers gained and views compared with the channel's median. Thompson sampling then favours the options that score best while still testing the others (10% fully random picks).
+## 🧠 Self-improving Shorts (reinforcement learning)
+
+Every YouTube Short is shaped by a **multi-armed bandit** (a simple form of reinforcement learning) that learns from your channel's own analytics.
+
+- **What it chooses** for each Short: layout (`auto` / `blur` / `crop`), punch-ins (on / off), headline font, caption font, clip length (15-25 / 25-35 / 35-45 s), moment style (how the moment finder weighs loudness, on-screen motion and speech), **title style** (curiosity / shock / funny / question / hype) and **publish hour** (8 UTC slots, 3 h apart; the day's 3 Shorts go out in the slots that have brought the most views).
+- **What it learns from:** before each run, `python -m rl.update_rewards` scores every Short that has been public for 72 h using **views vs the channel median, stayed-to-watch rate (viewers who did not swipe away), % watched, likes, comments, shares and subscribers gained**. Thompson sampling then favours the options that score best while still testing the others (5% fully random picks).
+- **Content learning:** the same scores teach which **streamers, games and moment types** (funny / clutch / rage / fail / insane) do well. Candidate clips from proven streamers are tried first, and moment types that keep flopping need a higher AI score to get in.
+- **Titles that work:** the 5 best and 3 worst titles of recent Shorts are given to the AI title writer as examples to follow and avoid.
+- **Report:** `data/channels/<channel>/rl_report.md` says in plain English what is working (best layout, clip length, publish hour, moment types, streamers, top Shorts). The workflow commits it after each run.
 - **Memory:** `data/channels/<channel>/rl_state.json` (what it believes) and `rl_log.json` (which options each Short used). The workflow commits both back to the repo.
 - **Retention needs one-time setup:** enable the *YouTube Analytics API* in your Google Cloud project, then re-run `python gen_token.py <CHANNEL>` and paste the new JSON into the `YOUTUBE_TOKEN_JSON_<CHANNEL>` secret. Until then it learns from public views and likes (via `YOUTUBE_API_KEY`).
 - **Per-channel options** in `channels.json`:

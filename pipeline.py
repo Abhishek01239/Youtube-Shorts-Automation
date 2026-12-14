@@ -19,7 +19,8 @@ from smart_editing import (short_window, analyze_clip, transcribe_full, words_fo
                            find_hype_moments, zoom_expressions, detect_facecam)
 from moment_finder import find_best_moment
 from metadata_generator import generate_metadata, generate_video_metadata
-from youtube_uploader import upload_short, upload_video, get_upload_count_today
+from youtube_uploader import (upload_short, upload_video, get_upload_count_today,
+                              get_scheduled_count_for_day, log_upload as record_upload)
 from facebook_uploader import upload_fb_video
 from notifier import notify_report
 
@@ -95,7 +96,9 @@ def run_channel_pipeline(channel, default_count=6, default_gap=2):
 
     # Config-driven: shorts count from channels.json (e.g. 3 for ExistingChannel)
     # Videos-only channels get videos_per_run > 0; shorts-only get shorts_per_run > 0
-    shorts_per_run = channel.get("shorts_per_run", 10)
+    shorts_per_run = channel.get("shorts_per_run", 3)
+    # Hard daily cap: never more than this many Shorts per channel per day.
+    max_shorts_per_day = int(channel.get("max_shorts_per_day", config.MAX_SHORTS_PER_DAY))
     # Long-form video length target (seconds). Every long-form video is edited
     # to land between min_video_seconds (20 min) and max_video_seconds (40 min).
     min_video_seconds = channel.get("min_video_seconds", 1200)   # 20 minutes
@@ -134,7 +137,7 @@ def run_channel_pipeline(channel, default_count=6, default_gap=2):
         
     logging.info(f"\n==================================================")
     logging.info(f"[*] Starting Pipeline for Channel: {channel_name}")
-    logging.info(f"Niche: {niche} | Videos/run: {channel.get('videos_per_run', 0)} (no Shorts) | Interval: {interval_hours}h | BGM: {use_bgm}")
+    logging.info(f"Niche: {niche} | Shorts/run: {shorts_per_run} (max {max_shorts_per_day}/day, no long videos) | Interval: {interval_hours}h | BGM: {use_bgm}")
     logging.info(f"==================================================")
     
     # 2. Check upload quota today
@@ -151,6 +154,24 @@ def run_channel_pipeline(channel, default_count=6, default_gap=2):
             "error": None
         }
         
+    # 2b. Daily Short cap (default 3): count what was already uploaded today
+    # and only make the rest. A second run on the same day uploads nothing.
+    remaining_today = max(0, max_shorts_per_day - uploads_today)
+    if remaining_today <= 0:
+        logging.info(f"[!] Daily Short cap reached ({uploads_today}/{max_shorts_per_day}). Nothing to upload today.")
+        return {
+            "channel_name": channel_name,
+            "shorts_created": 0,
+            "videos_created": 0,
+            "uploads": [],
+            "status": f"Skipped (daily cap of {max_shorts_per_day} Shorts reached)",
+            "error": None
+        }
+    if shorts_per_run > remaining_today:
+        logging.info(f"[*] Daily cap: {uploads_today} already today, so making {remaining_today} (not {shorts_per_run}).")
+        shorts_per_run = remaining_today
+    channel = {**channel, "shorts_per_run": shorts_per_run}
+
     # 3. Sourcing videos
     source_config = channel.get("source_configuration", {})
     source_type = source_config.get("source_type", "twitch").lower()
@@ -210,8 +231,23 @@ def run_channel_pipeline(channel, default_count=6, default_gap=2):
     uploaded_count = 0
     ai_rejections = 0  # AI picker: lowers the bar as rejections pile up
     rl_on = bool(rl_bandit) and rl_bandit.is_enabled(channel)
+    publish_slots = []   # [(datetime, "HH")] learned publish times, one per Short
+    good_titles, bad_titles = [], []
     if rl_on:
         logging.info(f"[RL] Editing bandit active for '{channel_name}'.")
+        try:
+            # Try the clips from streamers / games that did best for us first.
+            videos = rl_bandit.rank_candidates(channel_name, videos)
+            # Publish at the hours that have brought the most views, never
+            # more than the daily cap on any calendar day.
+            publish_slots = rl_bandit.choose_slots(
+                channel_name, channel, shorts_per_run, now=now_utc,
+                day_has_room=lambda d, taken: get_scheduled_count_for_day(d) + taken < max_shorts_per_day,
+            )
+            good_titles, bad_titles = rl_bandit.title_examples(channel_name)
+        except Exception as e:
+            logging.warning(f"[RL] Planning step failed ({e}); using defaults.")
+            publish_slots = []
     uploads_info = []
     upload_error = None
     abort_pipeline = False
@@ -293,8 +329,16 @@ def run_channel_pipeline(channel, default_count=6, default_gap=2):
         # the channel (at most ~6 rejections per run with the default bar of 4).
         min_score = max(1, base_min - ai_rejections // 3) if base_min else 0
         if min_score > 1 and analysis["score"] is not None:
-            logging.info(f"[AI picker] {analysis['score']}/10 - {analysis['reason']}")
-            if analysis["score"] < min_score:
+            score = analysis["score"]
+            # Learned from analytics: moment types that keep flopping need a
+            # higher AI score to get in; ones that do well get a little boost.
+            if rl_on and analysis.get("moment_type"):
+                bonus = rl_bandit.moment_score_bonus(channel_name, analysis["moment_type"])
+                if bonus:
+                    logging.info(f"[RL] '{analysis['moment_type']}' moments score {bonus:+d} on this channel.")
+                    score += bonus
+            logging.info(f"[AI picker] {score}/10 - {analysis['reason']}")
+            if score < min_score:
                 ai_rejections += 1
                 logging.info(f"[-] Below current bar ({min_score}). Skipping clip.")
                 if source_type == "twitch":
@@ -428,7 +472,12 @@ def run_channel_pipeline(channel, default_count=6, default_gap=2):
         # Disable per channel with "enhance_quality": false in channels.json.
         # 6. Metadata Generation (Pass the dynamic Niche parameter!)
         # Generated before mastering so the title can be burned in as a headline.
-        metadata = generate_metadata(video['title'], niche=niche)
+        metadata = generate_metadata(
+            video['title'], niche=niche,
+            style_hint=rl_bandit.title_style_hint(rl_choices) if rl_choices else None,
+            good_titles=good_titles, bad_titles=bad_titles,
+            moment_type=(moment or {}).get("moment_type") or analysis.get("moment_type"),
+        )
 
         # Credit the streamer in the description (and on screen, below).
         streamer = (video.get("broadcaster_name") or "").strip()
@@ -447,8 +496,18 @@ def run_channel_pipeline(channel, default_count=6, default_gap=2):
                 credit=streamer if channel.get("credit_streamer", True) else None,
             )
 
-        # 7. Calculate Scheduled Publish Time
-        scheduled_time = base_publish_time + timedelta(hours=uploaded_count * interval_hours)
+        # 7. Scheduled publish time: the learned slot for this Short, else
+        # fixed spacing. Either way no day gets more than the daily cap.
+        if uploaded_count < len(publish_slots):
+            scheduled_time, slot = publish_slots[uploaded_count]
+            if rl_choices:
+                rl_choices = {**rl_choices, "publish_slot": slot}
+        else:
+            scheduled_time = base_publish_time + timedelta(hours=uploaded_count * interval_hours)
+            while get_scheduled_count_for_day(scheduled_time.date()) >= max_shorts_per_day:
+                scheduled_time += timedelta(days=1)
+            if rl_choices and rl_bandit:
+                rl_choices = {**rl_choices, "publish_slot": rl_bandit.slot_for_time(scheduled_time)}
         
         # 8. Upload & Schedule the Short (YouTube OR Facebook, based on platform)
         try:
@@ -460,6 +519,7 @@ def run_channel_pipeline(channel, default_count=6, default_gap=2):
                     channel=channel, is_short=True
                 )
                 uploaded_video_id = fb_id
+                record_upload(fb_id, publish_time=scheduled_time, kind="short")  # counts toward the daily cap
                 uploaded_count += 1
                 logging.info(f"[+] ({uploaded_count}/{shorts_per_run}) Published short/reel for clip {video['video_id']} to Facebook Page (post id {fb_id})!")
                 uploads_info.append({
@@ -483,7 +543,11 @@ def run_channel_pipeline(channel, default_count=6, default_gap=2):
                         extra={"source_clip": video['video_id'],
                                "length_s": round(raw_dur, 1), "layout": framing,
                                "moment_type": (moment or {}).get("moment_type"),
-                               "moment_confidence": (moment or {}).get("confidence")},
+                               "moment_confidence": (moment or {}).get("confidence"),
+                               "title": metadata.get("title"),
+                               "streamer": streamer or None,
+                               "game": video.get("game_name"),
+                               "ai_score": analysis.get("score")},
                     )
                 uploads_info.append({
                     "video_id": uploaded_video_id,
@@ -523,7 +587,9 @@ def run_channel_pipeline(channel, default_count=6, default_gap=2):
     # ======================================================
     # VIDEO PHASE FIRST (user directs videos before shorts)
     # ======================================================
-    videos_per_run = channel.get("videos_per_run", 0)
+    # Long-form videos are OFF: the channel only posts Shorts (max 3/day).
+    # Set "allow_long_videos": true in channels.json to turn them back on.
+    videos_per_run = channel.get("videos_per_run", 0) if channel.get("allow_long_videos") else 0
     clips_per_video = channel.get("clips_per_video", 5)
     videos_created = 0
 
