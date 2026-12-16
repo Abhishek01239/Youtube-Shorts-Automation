@@ -1385,12 +1385,23 @@
       "clip_length": "medium",
       "moment_style": "speech"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "HardSuaveHareHeyGuys-8WguOW0fC__-TGNr",
     "length_s": 25.0,
     "layout": "crop",
     "moment_type": "insane",
-    "moment_confidence": 0.67
+    "moment_confidence": 0.67,
+    "reward": 0.5026,
+    "metrics": {
+      "views": 1192,
+      "engaged_views": 582,
+      "avg_view_pct": 59.61,
+      "avg_view_sec": 12.0,
+      "subs": 0,
+      "likes": 6,
+      "source": "analytics"
+    },
+    "scored_at": "2026-12-16T11:51:36.351986+00:00"
   },
   {
     "video_id": "nGMP4W_VpD0",
@@ -1553,5 +1564,59 @@
     "layout": "split",
     "moment_type": "rage",
     "moment_confidence": 0.7
+  },
+  {
+    "video_id": "bu5Bv_KrdC0",
+    "publish_time": "2026-12-16T13:51:39.243363+00:00",
+    "choices": {
+      "framing": "blur",
+      "punch_ins": "on",
+      "headline_font": "luckiest",
+      "caption_font": "luckiest",
+      "clip_length": "long",
+      "moment_style": "speech"
+    },
+    "rewarded": false,
+    "source_clip": "BelovedSmellyHumanKappa-Gge-s24RlH7_9wKr",
+    "length_s": 20.0,
+    "layout": "blur",
+    "moment_type": "rage",
+    "moment_confidence": 0.77
+  },
+  {
+    "video_id": "qTn3nuAPU0M",
+    "publish_time": "2026-12-16T15:51:39.243363+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "off",
+      "headline_font": "bangers",
+      "caption_font": "anton",
+      "clip_length": "medium",
+      "moment_style": "action"
+    },
+    "rewarded": false,
+    "source_clip": "FrailAffluentChickenBuddhaBar-TzKYDw-U_AmeWGRs",
+    "length_s": 25.0,
+    "layout": "blur",
+    "moment_type": "rage",
+    "moment_confidence": 0.76
+  },
+  {
+    "video_id": "KzrEb8euXOc",
+    "publish_time": "2026-12-16T17:51:39.243363+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "off",
+      "headline_font": "anton",
+      "caption_font": "luckiest",
+      "clip_length": "short",
+      "moment_style": "audio"
+    },
+    "rewarded": false,
+    "source_clip": "ArbitraryExcitedCormorantPhilosoraptor-uuBaRZWVHG-phhk2",
+    "length_s": 18.1,
+    "layout": "split",
+    "moment_type": "funny",
+    "moment_confidence": 0.5
   }
 ]
