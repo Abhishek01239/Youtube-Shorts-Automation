@@ -3622,12 +3622,23 @@
       "clip_length": "long",
       "moment_style": "action"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "SavageBenevolentCamelFunRun-eHHKrpDEDZlBAt25",
     "length_s": 15.0,
     "layout": "blur",
     "moment_type": "rage",
-    "moment_confidence": 0.5
+    "moment_confidence": 0.5,
+    "reward": 0.007,
+    "metrics": {
+      "views": 2,
+      "engaged_views": 0,
+      "avg_view_pct": 0.0,
+      "avg_view_sec": 0.0,
+      "subs": 0,
+      "likes": 0,
+      "source": "analytics"
+    },
+    "scored_at": "2026-12-16T11:52:53.364177+00:00"
   },
   {
     "video_id": "wFbk7-R34b0",
@@ -3790,5 +3801,59 @@
     "layout": "split",
     "moment_type": "funny",
     "moment_confidence": 0.5
+  },
+  {
+    "video_id": "10zjf2otm5E",
+    "publish_time": "2026-12-16T13:52:56.119712+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "on",
+      "headline_font": "luckiest",
+      "caption_font": "bangers",
+      "clip_length": "long",
+      "moment_style": "speech"
+    },
+    "rewarded": false,
+    "source_clip": "TardyHonestSwallowStoneLightning-PVO4iheBwYiwTbHJ",
+    "length_s": 26.5,
+    "layout": "split",
+    "moment_type": "clutch",
+    "moment_confidence": 0.65
+  },
+  {
+    "video_id": "-pKo3uKkpek",
+    "publish_time": "2026-12-16T15:52:56.119712+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "on",
+      "headline_font": "luckiest",
+      "caption_font": "bangers",
+      "clip_length": "medium",
+      "moment_style": "speech"
+    },
+    "rewarded": false,
+    "source_clip": "CharmingPiliablePigeonBCouch-Swul8p4jon_PxA-w",
+    "length_s": 21.5,
+    "layout": "split",
+    "moment_type": "funny",
+    "moment_confidence": 0.68
+  },
+  {
+    "video_id": "LHAuD0DKsxM",
+    "publish_time": "2026-12-16T17:52:56.119712+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "on",
+      "headline_font": "bebas",
+      "caption_font": "anton",
+      "clip_length": "short",
+      "moment_style": "speech"
+    },
+    "rewarded": false,
+    "source_clip": "AverageBlueVampireTheRinger-SImQzf_8g1zE7rZu",
+    "length_s": 26.6,
+    "layout": "blur",
+    "moment_type": "insane",
+    "moment_confidence": 0.76
   }
 ]
