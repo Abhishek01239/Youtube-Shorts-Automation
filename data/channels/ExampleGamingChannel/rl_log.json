@@ -3770,12 +3770,23 @@
       "clip_length": "short",
       "moment_style": "balanced"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "KawaiiColorfulNewtPraiseIt-hP7ZA8_VXV5ENkWT",
     "length_s": 15.0,
     "layout": "split",
     "moment_type": "insane",
-    "moment_confidence": 0.5
+    "moment_confidence": 0.5,
+    "reward": 0.7649,
+    "metrics": {
+      "views": 1123,
+      "engaged_views": 517,
+      "avg_view_pct": 92.89,
+      "avg_view_sec": 12.0,
+      "subs": 0,
+      "likes": 5,
+      "source": "analytics"
+    },
+    "scored_at": "2026-12-16T11:51:34.448215+00:00"
   },
   {
     "video_id": "jVe7lNuuyCk",
@@ -3938,5 +3949,59 @@
     "layout": "blur",
     "moment_type": "fail",
     "moment_confidence": 0.61
+  },
+  {
+    "video_id": "rbqP9TC6tDY",
+    "publish_time": "2026-12-16T13:51:37.030157+00:00",
+    "choices": {
+      "framing": "auto",
+      "punch_ins": "on",
+      "headline_font": "anton",
+      "caption_font": "luckiest",
+      "clip_length": "long",
+      "moment_style": "speech"
+    },
+    "rewarded": false,
+    "source_clip": "PlumpDarlingWoodcockBrokeBack-vF-EgmjhPNi-Xe1A",
+    "length_s": 20.6,
+    "layout": "split",
+    "moment_type": "insane",
+    "moment_confidence": 0.87
+  },
+  {
+    "video_id": "SHoI4x-h6Wo",
+    "publish_time": "2026-12-16T15:51:37.030157+00:00",
+    "choices": {
+      "framing": "blur",
+      "punch_ins": "off",
+      "headline_font": "bebas",
+      "caption_font": "luckiest",
+      "clip_length": "short",
+      "moment_style": "balanced"
+    },
+    "rewarded": false,
+    "source_clip": "SoftBashfulSproutDendiFace-UietuSAYjJRFaUWs",
+    "length_s": 15.8,
+    "layout": "blur",
+    "moment_type": "rage",
+    "moment_confidence": 0.72
+  },
+  {
+    "video_id": "c4fjBAOzDzs",
+    "publish_time": "2026-12-16T17:51:37.030157+00:00",
+    "choices": {
+      "framing": "blur",
+      "punch_ins": "on",
+      "headline_font": "bangers",
+      "caption_font": "bebas",
+      "clip_length": "short",
+      "moment_style": "audio"
+    },
+    "rewarded": false,
+    "source_clip": "TastyArtsyCurryNinjaGrumpy-UnAkz55EujDuYejP",
+    "length_s": 15.0,
+    "layout": "blur",
+    "moment_type": "insane",
+    "moment_confidence": 0.5
   }
 ]
