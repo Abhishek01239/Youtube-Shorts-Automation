@@ -143,5 +143,25 @@
       ]
     },
     "platform": "youtube"
+  },
+  {
+    "channel_name": "RobloxStories",
+    "niche": "Roblox animated stories",
+    "upload_schedule": {
+      "interval_hours": 6
+    },
+    "shorts_per_run": 2,
+    "videos_per_run": 0,
+    "story_words": [
+      240,
+      340
+    ],
+    "youtube_oauth_credentials": "data/channels/RobloxStories/token.json",
+    "source_configuration": {
+      "source_type": "roblox_story"
+    },
+    "rl": {
+      "enabled": false
+    }
   }
 ]

@@ -54,6 +54,24 @@ Every YouTube Short is edited with a style chosen by a **multi-armed bandit** (a
 
 `enabled` defaults to `true` for YouTube channels. Dimensions listed in `fixed` are never changed by the bandit (the channel's own setting is used). The run log prints the current beliefs after every reward update, e.g. `clip_length short 0.58 (n=12) | medium 0.51 (n=9) | long 0.44 (n=7)`.
 
+## 🎭 AI Roblox Story Shorts (`source_type: "roblox_story"`)
+
+The `RobloxStories` channel makes original animated story Shorts with no source footage:
+
+1. **Story**: Groq writes a fresh 1-2 minute story (hook, conflict, twist, ending) from the rules in `roblox_story/prompt.md`. Edit that file to change the story style. Past premises and names are saved in `data/channels/RobloxStories/story_history.json` so stories don't repeat.
+2. **Voices**: every character gets its own free Piper voice (`en_US-libritts_r-medium`, downloaded and cached on first run).
+3. **Animation**: blocky avatars with emotions, lip-sync, speech bubbles with word-by-word text, and 12 procedurally drawn settings (town, school, obby, castle, space...). 1080x1920, 24 fps.
+4. **Upload**: the first Short goes public right away; the rest are scheduled `interval_hours` apart.
+
+| Key | Default | What it does |
+|---|---|---|
+| `shorts_per_run` | `1` | Stories made per run. |
+| `story_words` | `[240, 340]` | Spoken words per story (about 75-110 s). |
+| `dry_run` | `false` | Render only, no upload. |
+| `keep_files` | `false` | Keep the MP4 and `story.json` after upload. |
+
+Setup: run `python gen_token.py RobloxStories`, then add the token JSON as the `YOUTUBE_TOKEN_JSON_ROBLOXSTORIES` repository secret. `GROQ_API_KEY` must be set.
+
 ## 🛠️ Prerequisites
 
 - Python 3.11+

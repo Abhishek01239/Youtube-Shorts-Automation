@@ -1,0 +1,42 @@
+{
+  "title": "Someone Left Me 1 Coin Every Day... Then I Found Out WHO 😳",
+  "concept": "A broke noob gets a coin and a note every morning and finally catches the giver.",
+  "premise_summary": "Mystery coins in a noob's mailbox come from the bully who roasts him.",
+  "characters": [
+    {"name": "Kiro", "gender": "male", "age": "teen", "personality": "broke, sarcastic, never gives up",
+     "shirt_color": "#3B82F6", "pants_color": "#1F2937", "skin_color": "#F5CD30", "hair": "messy", "hair_color": "#3B2A1A"},
+    {"name": "Dex", "gender": "male", "age": "teen", "personality": "loud roaster, secretly loyal",
+     "shirt_color": "#EF4444", "pants_color": "#111827", "skin_color": "#E8B98A", "hair": "cap", "hair_color": "#F97316"},
+    {"name": "Lumi", "gender": "female", "age": "teen", "personality": "dramatic best friend",
+     "shirt_color": "#A855F7", "pants_color": "#374151", "skin_color": "#F2C9A0", "hair": "long", "hair_color": "#F472B6"}
+  ],
+  "scenes": [
+    {"setting": "town", "time": "night", "characters": ["Kiro"], "lines": [
+      {"speaker": "Kiro", "text": "Every morning there's one coin in my mailbox. And a note. Today it said... this is my last one.", "emotion": "shocked"}]},
+    {"setting": "town", "time": "day", "characters": ["Kiro", "Dex"], "lines": [
+      {"speaker": "Narrator", "text": "Kiro was the poorest player in Maple Hollow. Default avatar. No house. No pet.", "emotion": "neutral"},
+      {"speaker": "Dex", "text": "Bro, even the trash can has better drip than you!", "emotion": "laughing"},
+      {"speaker": "Kiro", "text": "At least the trash can doesn't smell like you.", "emotion": "smug"},
+      {"speaker": "Dex", "text": "Okay... that was good.", "emotion": "neutral"}]},
+    {"setting": "cafe", "time": "day", "characters": ["Kiro", "Lumi"], "lines": [
+      {"speaker": "Kiro", "text": "Another coin. It says, don't give up. Who keeps doing this?", "emotion": "neutral"},
+      {"speaker": "Lumi", "text": "It's a prank. Obviously Dex.", "emotion": "angry"},
+      {"speaker": "Kiro", "text": "Dex? He calls me Default Dan.", "emotion": "sad"},
+      {"speaker": "Lumi", "text": "Exactly. Villain behavior.", "emotion": "smug"}]},
+    {"setting": "town", "time": "night", "characters": ["Kiro", "Dex"], "lines": [
+      {"speaker": "Narrator", "text": "Fifty days later, the last note arrived. So Kiro hid in a bush and waited.", "emotion": "neutral"},
+      {"speaker": "Kiro", "text": "Dex?! You've roasted me for fifty days!", "emotion": "shocked"},
+      {"speaker": "Dex", "text": "You weren't supposed to be awake.", "emotion": "scared"},
+      {"speaker": "Dex", "text": "Two years ago I was new. Zero coins. One player gave me his only item. This hat.", "emotion": "sad"},
+      {"speaker": "Kiro", "text": "Wait... that was my old account, before I got hacked!", "emotion": "shocked"},
+      {"speaker": "Dex", "text": "I knew it the second I saw your name. Now I'm broke. I gave you everything.", "emotion": "happy"}]},
+    {"setting": "town", "time": "day", "characters": ["Dex"], "lines": [
+      {"speaker": "Narrator", "text": "The next morning, Dex found a coin in his mailbox.", "emotion": "neutral"},
+      {"speaker": "Dex", "text": "Don't give up... Default Dan. He's never letting me live this down.", "emotion": "laughing"}]}
+  ],
+  "ending": "Kiro restarts the kindness chain.",
+  "thumbnail_text": "HE WAS THE ONE?!",
+  "description": "A broke noob gets a mystery coin every day. When the notes stop, he finds out who was behind it.",
+  "tags": ["roblox", "roblox story", "roblox animation"],
+  "hashtags": ["#roblox", "#robloxstory", "#shorts"]
+}

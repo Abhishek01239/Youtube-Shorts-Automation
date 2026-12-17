@@ -175,6 +175,13 @@ def run_channel_pipeline(channel, default_count=6, default_gap=2):
             "error": news_result.get("error", None)
         }
     
+    # AI-written Roblox story Shorts: write story -> voices -> animation -> upload
+    if source_type == "roblox_story":
+        from roblox_story.pipeline import run_roblox_story_pipeline
+        logging.info(f"[*] Processing '{channel_name}' via Roblox story generator")
+        return run_roblox_story_pipeline(channel, upload_short, token_info=token_info,
+                                         token_path=token_path, default_gap=default_gap)
+
     # 4. Sourcing videos (original logic for Twitch/YouTube)
     videos = []
     if source_type == "twitch":

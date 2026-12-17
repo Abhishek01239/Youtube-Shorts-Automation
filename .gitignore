@@ -32,3 +32,6 @@ data/reports/
 Thumbs.db
 .vscode/
 .idea/
+
+# Piper voice models (downloaded at runtime)
+data/piper_voices/

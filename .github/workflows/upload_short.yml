@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        channel: ${{ fromJSON(inputs.channel && format('["{0}"]', inputs.channel) || '["ExampleGamingChannel", "ExistingChannel", "GAMES", "MinecraftShorts", "MinecraftShorts2"]') }}
+        channel: ${{ fromJSON(inputs.channel && format('["{0}"]', inputs.channel) || '["ExampleGamingChannel", "ExistingChannel", "GAMES", "MinecraftShorts", "MinecraftShorts2", "RobloxStories"]') }}
     name: ${{ matrix.channel }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
@@ -47,6 +47,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Cache Piper voice model (Roblox story voices)
+        if: matrix.channel == 'RobloxStories'
+        uses: actions/cache@v4
+        with:
+          path: data/piper_voices
+          key: piper-en_US-libritts_r-medium-v1
+
       - name: Score past Shorts & update editing bandit (RL) for ${{ matrix.channel }}
         continue-on-error: true
         env:
@@ -61,6 +68,7 @@ jobs:
           YOUTUBE_TOKEN_JSON_GAMES: ${{ secrets.YOUTUBE_TOKEN_JSON_GAMES }}
           YOUTUBE_TOKEN_JSON_MINECRAFTSHORTS: ${{ secrets.YOUTUBE_TOKEN_JSON_MINECRAFTSHORTS }}
           YOUTUBE_TOKEN_JSON_MINECRAFTSHORTS2: ${{ secrets.YOUTUBE_TOKEN_JSON_MINECRAFTSHORTS2 }}
+          YOUTUBE_TOKEN_JSON_ROBLOXSTORIES: ${{ secrets.YOUTUBE_TOKEN_JSON_ROBLOXSTORIES }}
           # Facebook Page (Graph API) credentials for the FacebookGaming channel:
           FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
           FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
@@ -88,6 +96,7 @@ jobs:
           YOUTUBE_TOKEN_JSON_GAMES: ${{ secrets.YOUTUBE_TOKEN_JSON_GAMES }}
           YOUTUBE_TOKEN_JSON_MINECRAFTSHORTS: ${{ secrets.YOUTUBE_TOKEN_JSON_MINECRAFTSHORTS }}
           YOUTUBE_TOKEN_JSON_MINECRAFTSHORTS2: ${{ secrets.YOUTUBE_TOKEN_JSON_MINECRAFTSHORTS2 }}
+          YOUTUBE_TOKEN_JSON_ROBLOXSTORIES: ${{ secrets.YOUTUBE_TOKEN_JSON_ROBLOXSTORIES }}
           # Facebook Page (Graph API) credentials for the FacebookGaming channel:
           FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
           FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
@@ -108,7 +117,7 @@ jobs:
           git config user.email "actions@github.com"
           git config user.name "github-actions[bot]"
           for i in 1 2 3 4 5; do
-            find data/channels -type f \( -name "seen_videos.txt" -o -name "upload_log.json" -o -name "rl_state.json" -o -name "rl_log.json" \) -exec git add {} +
+            find data/channels -type f \( -name "seen_videos.txt" -o -name "upload_log.json" -o -name "rl_state.json" -o -name "rl_log.json" -o -name "story_history.json" \) -exec git add {} +
             if git diff --cached --quiet; then
               echo "No history changes for ${{ matrix.channel }}"
               break
