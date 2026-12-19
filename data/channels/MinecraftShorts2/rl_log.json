@@ -3825,12 +3825,23 @@
       "clip_length": "short",
       "moment_style": "audio"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "OriginalCrackyLlamaFunRun-wmxz-WzYSTOiYm0Y",
     "length_s": 21.1,
     "layout": "blur",
     "moment_type": "rage",
-    "moment_confidence": 0.66
+    "moment_confidence": 0.66,
+    "reward": 0.3955,
+    "metrics": {
+      "views": 27,
+      "engaged_views": 5,
+      "avg_view_pct": 65.74,
+      "avg_view_sec": 11.0,
+      "subs": 0,
+      "likes": 0,
+      "source": "analytics"
+    },
+    "scored_at": "2026-12-19T05:35:10.818038+00:00"
   },
   {
     "video_id": "KKoe60XQlHM",
@@ -3843,12 +3854,19 @@
       "clip_length": "short",
       "moment_style": "action"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "EntertainingResoluteDelicataLitFam-wvhA9ID3wth7gyvQ",
     "length_s": 18.6,
     "layout": "split",
     "moment_type": "funny",
-    "moment_confidence": 0.63
+    "moment_confidence": 0.63,
+    "reward": 0.0,
+    "metrics": {
+      "views": 0,
+      "likes": 0,
+      "source": "public"
+    },
+    "scored_at": "2026-12-19T05:35:10.818038+00:00"
   },
   {
     "video_id": "ImeWh2Nkrco",
@@ -3861,12 +3879,23 @@
       "clip_length": "short",
       "moment_style": "action"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "SpunkyDrabGnatSeemsGood-vMycNEaX9F24cAJo",
     "length_s": 15.0,
     "layout": "split",
     "moment_type": "funny",
-    "moment_confidence": 0.5
+    "moment_confidence": 0.5,
+    "reward": 0.725,
+    "metrics": {
+      "views": 70,
+      "engaged_views": 9,
+      "avg_view_pct": 101.18,
+      "avg_view_sec": 8.0,
+      "subs": 0,
+      "likes": 0,
+      "source": "analytics"
+    },
+    "scored_at": "2026-12-19T05:35:10.818038+00:00"
   },
   {
     "video_id": "10zjf2otm5E",
