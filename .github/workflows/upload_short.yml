@@ -23,7 +23,8 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        channel: ${{ fromJSON(inputs.channel && format('["{0}"]', inputs.channel) || '["ExampleGamingChannel", "ExistingChannel", "GAMES", "MinecraftShorts", "MinecraftShorts2"]') }}
+      # GAMES (uploads to Galaxy Of Games AR) removed 2026-12-20 at the owner's request: GTA 6 clip re-uploads were mixing that channel's Roblox audience.
+        channel: ${{ fromJSON(inputs.channel && format('["{0}"]', inputs.channel) || '["ExampleGamingChannel", "ExistingChannel", "MinecraftShorts", "MinecraftShorts2"]') }}
     name: ${{ matrix.channel }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
