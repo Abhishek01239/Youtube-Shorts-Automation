@@ -1781,10 +1781,12 @@
       "clip_length": "medium",
       "moment_style": "audio"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "ResoluteSteamyCakePrimeMe-q-qaj18kA7ugH7c1",
     "length_s": 16.0,
-    "layout": "crop"
+    "layout": "crop",
+    "reward": null,
+    "note": "expired"
   },
   {
     "video_id": "dP_jz-KD9yE",
