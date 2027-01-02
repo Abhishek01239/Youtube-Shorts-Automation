@@ -5195,12 +5195,23 @@
       "clip_length": "medium",
       "moment_style": "speech"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "ObservantTangiblePeafowlCoolCat--4l-Vu-zSCr1pwHc",
     "length_s": 23.5,
     "layout": "blur",
     "moment_type": "insane",
-    "moment_confidence": 0.82
+    "moment_confidence": 0.82,
+    "reward": 0.6987,
+    "metrics": {
+      "views": 2035,
+      "engaged_views": 1072,
+      "avg_view_pct": 88.15,
+      "avg_view_sec": 17.0,
+      "subs": 0,
+      "likes": 45,
+      "source": "analytics"
+    },
+    "scored_at": "2027-01-02T06:55:04.365521+00:00"
   },
   {
     "video_id": "YBow2QJRfj0",
@@ -5213,12 +5224,23 @@
       "clip_length": "medium",
       "moment_style": "action"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "BelovedNiceWaterStoneLightning-JCCW04C7MLwd6obB",
     "length_s": 30.0,
     "layout": "split",
     "moment_type": "clutch",
-    "moment_confidence": 0.61
+    "moment_confidence": 0.61,
+    "reward": 0.4771,
+    "metrics": {
+      "views": 1005,
+      "engaged_views": 408,
+      "avg_view_pct": 65.0,
+      "avg_view_sec": 16.0,
+      "subs": 0,
+      "likes": 27,
+      "source": "analytics"
+    },
+    "scored_at": "2027-01-02T06:55:04.365521+00:00"
   },
   {
     "video_id": "j7Q0_7wG8rg",
@@ -5231,12 +5253,23 @@
       "clip_length": "medium",
       "moment_style": "balanced"
     },
-    "rewarded": false,
+    "rewarded": true,
     "source_clip": "CrypticSmallDiamondPJSugar-DJspVuEBMeVzbbYL",
     "length_s": 15.0,
     "layout": "blur",
     "moment_type": "funny",
-    "moment_confidence": 0.5
+    "moment_confidence": 0.5,
+    "reward": 0.6693,
+    "metrics": {
+      "views": 228,
+      "engaged_views": 69,
+      "avg_view_pct": 130.65,
+      "avg_view_sec": 6.0,
+      "subs": 0,
+      "likes": 2,
+      "source": "analytics"
+    },
+    "scored_at": "2027-01-02T06:55:04.365521+00:00"
   },
   {
     "video_id": "esxMUB1Xj0Y",
